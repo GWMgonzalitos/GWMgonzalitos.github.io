@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GWM Gonzalitos</title>
+
+<!-- App instalable -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<link rel="icon" type="image/png" href="icon-192.png">
+
+<!-- iPhone / iPad -->
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GWM">
+
+<style>
+  html, body { margin:0; height:100%; background:#111111; overflow:hidden; }
+  #app { position:fixed; inset:0; width:100%; height:100%; border:0;
+         padding-top:env(safe-area-inset-top); box-sizing:border-box; background:#111111; }
+  #splash { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center;
+            justify-content:center; gap:22px; background:#111111; transition:opacity .4s; z-index:2; }
+  #splash img { width:120px; height:120px; border-radius:28px; }
+  .bar { width:120px; height:3px; background:#2c2e34; border-radius:3px; overflow:hidden; }
+  .bar::after { content:""; display:block; width:40%; height:100%; background:#c8102e;
+                animation:carga 1s ease-in-out infinite; }
+  @keyframes carga { 0%{transform:translateX(-100%)} 100%{transform:translateX(250%)} }
+  #offline { display:none; color:#9a9ca3; font:15px -apple-system, system-ui, sans-serif; }
+  .oculto { opacity:0; pointer-events:none; }
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <img src="icon-512.png" alt="">
+  <div class="bar" id="bar"></div>
+  <div id="offline">Sin conexión</div>
+</div>
+
+<iframe id="app" title="GWM Gonzalitos" allow="camera; clipboard-read; clipboard-write; fullscreen"></iframe>
+
+<script>
+  // ⬇️ Pega aquí tu link de Apps Script (el que termina en /exec). Es lo único que se cambia.
+  const APP_URL = "PEGA_AQUI_TU_LINK_EXEC";
+
+  const app = document.getElementById("app");
+  const splash = document.getElementById("splash");
+
+  function cargar() {
+    if (!navigator.onLine) {
+      document.getElementById("bar").style.display = "none";
+      document.getElementById("offline").style.display = "block";
+      return;
+    }
+    app.src = APP_URL;
+  }
+  app.addEventListener("load", () => { if (app.src) splash.classList.add("oculto"); });
+  window.addEventListener("online", () => location.reload());
+  cargar();
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
