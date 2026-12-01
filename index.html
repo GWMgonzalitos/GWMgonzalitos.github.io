@@ -3903,7 +3903,7 @@ const RECH = (() => {
   const hace = t => { const m = Math.max(0, Math.floor((Date.now() - Date.parse(t)) / 6e4)); return m < 1 ? 'ahorita' : m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.floor(m / 60) + ' h' : 'hace ' + Math.floor(m / 1440) + ' d' };
   async function cargar(quieto) {
     const b = root.querySelector('#rc-l'); if (!quieto) b.innerHTML = '<p class="mut">Cargando…</p>';
-    try { L = await api('apiRechLista', sess.token) || []; } catch (e) { if (!quieto) b.innerHTML = '<div class="rb-msg er">' + esc(e.message) + '</div>'; return; }
+    try { L = await api('apiRechLista', sess.token) || []; if (typeof HOME !== 'undefined') HOME.ref(); } catch (e) { if (!quieto) b.innerHTML = '<div class="rb-msg er">' + esc(e.message) + '</div>'; return; }
     if (live()) pinta();
   }
   function pinta() {
@@ -3943,7 +3943,7 @@ const RECH = (() => {
     if (a === 'del' || a === 'ok') {
       if (a === 'del' && !confirm('¿Quitar este link? Redes ya no lo verá.')) return;
       row.classList.add('fuera'); L = L.filter(x => x.id !== it.id);
-      try { await api('apiRechBorrar', sess.token, it.id); if (a === 'ok') toast('✔ Listo, se quitó para los dos.'); setTimeout(pinta, 220); }
+      try { await api('apiRechBorrar', sess.token, it.id); if (a === 'ok') toast('✔ Listo, se quitó para los dos.'); setTimeout(pinta, 220); if (typeof HOME !== 'undefined') HOME.ref(); }
       catch (er) { toast(er.message); cargar(1); }
     }
   });
@@ -4556,7 +4556,7 @@ const HOME = (() => {
   setInterval(pollSF, 30000);
   setInterval(() => { if (!document.hidden) pollAp() }, 15000); setTimeout(pollAp, 1500);
   setInterval(() => { if (sess && sess.r === 'V' && sess.pv && typeof PV !== 'undefined') PV.badge() }, 300000);
-  return {top, page, after, close, nav: t => { NV = t }};
+  return {top, page, after, close, nav: t => { NV = t }, ref: () => ini(true)};
 })();
 
 
