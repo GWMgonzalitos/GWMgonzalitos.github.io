@@ -285,7 +285,9 @@
     apiEmitList: () => rpc('api_emit_list'),
     async apiEmitPrev(t, i) { return emiFields(await rpc('api_emit_prev', { p_i: +i })); },
     async apiEmitFondo() {
-      const [a, b] = await Promise.all(['bbva/fondo-a.jpg', 'bbva/fondo-b.jpg'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error('Falta la plantilla de BBVA.'); return r.blob(); }).then(b64De)));
+      /* la plantilla puede estar en la carpeta bbva/ o suelta junto a la página */
+      const baja = async n => { for (const u of ['bbva/' + n, n]) { const r = await fetch(u); if (r.ok) return b64De(await r.blob()); } throw new Error('Falta la plantilla de BBVA.'); };
+      const [a, b] = await Promise.all([baja('fondo-a.jpg'), baja('fondo-b.jpg')]);
       return JSON.stringify({ a: a, b: b });
     },
     async apiEmitir(t, i, f, asesor, prep, p64) {
