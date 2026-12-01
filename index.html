@@ -1096,7 +1096,7 @@ body.vdk .wrap{overflow-x:clip}
 #ar-l{display:flex;flex-direction:column;gap:10px}.arc{border:1px solid #e6ebf2;border-left:5px solid #f59e0b;border-radius:14px;padding:12px 14px;background:#fff}.arc.ok{border-left-color:#22c55e}.arc.dev{border-left-color:#ef4444}
 .arh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.arh b{font-size:15px}.arh small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 .ard{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;color:#334155;font-size:13px}.ard span{display:inline-flex;align-items:center;gap:5px}.ard svg{width:14px;height:14px}
-.arf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.arf button{display:inline-flex;align-items:center;gap:6px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px;padding:6px 10px;font:600 12px system-ui;color:#0f1b2d;cursor:pointer}.arf button:hover{background:#eef2f7}.arf svg{width:15px;height:15px}
+.arf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.arf button{display:inline-flex;align-items:center;gap:6px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px;padding:6px 10px;font:600 12px system-ui;color:#0f1b2d;cursor:pointer}.arf button:hover{background:#eef2f7}.arf button.ine{background:#0f1b2d;color:#fff;border-color:#0f1b2d}.arf svg{width:15px;height:15px}
 .arn{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#fef2f2;color:#991b1b;font-size:13px}
 .arx{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.arx input{flex:1 1 160px;max-width:240px;margin:0}.ardv{margin-top:8px;display:flex;flex-direction:column;gap:6px}.ardv[hidden]{display:none}.ardv textarea{margin:0}
 .fch.fci{background:#0f1b2d!important;color:#fff!important;font-weight:800}.fch.fcse{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.02em}
@@ -3969,7 +3969,8 @@ const ALTR = (() => {
     root.querySelector('#ar-l').innerHTML = L.length ? L.map(a => '<div class="arc ' + a.estado + '" data-id="' + a.id + '"><div class="arh"><div><b>' + esc(a.nombre) + '</b><small>' + esc(eqNm(a.asesor || '')) + ' · ' + esc(a.fecha) + '</small></div>' +
       (a.estado === 'ok' ? '<span class="alst v">No. ' + esc(a.noCliente) + '</span>' : a.estado === 'dev' ? '<span class="alst r">↩ Regresada</span>' : '') + '</div>' +
       '<div class="ard">' + (a.telefono ? '<span>' + IC.phone + esc(a.telefono) + '</span>' : '') + (a.correo ? '<span>' + esc(a.correo) + '</span>' : '') + '</div>' +
-      '<div class="arf">' + (a.archivos || []).map(n => '<button type="button" data-ar="ver" data-n="' + esc(n) + '">' + IC.file + '<span>' + esc(n.replace(/\.(pdf|jpg)$/i, '').replace(/_/g, ' ')) + '</span></button>').join('') + '</div>' +
+      '<div class="arf">' + ((a.archivos || []).some(n => /^INE_(FRENTE|REVERSO)/.test(n)) ? '<button type="button" class="ine" data-ar="ine">' + IC.file + '<span>INE (ambos lados)</span></button>' : '') +
+        (a.archivos || []).filter(n => !/^INE_(FRENTE|REVERSO)/.test(n)).map(n => '<button type="button" data-ar="ver" data-n="' + esc(n) + '">' + IC.file + '<span>' + esc(n.replace(/\.(pdf|jpg)$/i, '').replace(/_/g, ' ').replace(/^HOJA ALTA$/, 'Hoja completa')) + '</span></button>').join('') + '</div>' +
       (a.nota ? '<p class="arn">' + esc(a.nota) + '</p>' : '') +
       '<div class="arx"><input data-ar="no" placeholder="No. de cliente" value="' + esc(a.noCliente || '') + '" inputmode="numeric"><button type="button" class="rb-btn sm" data-ar="ok">' + (a.estado === 'ok' ? 'Cambiar' : 'Guardar') + '</button>' +
       (a.estado !== 'ok' ? '<button type="button" class="rb-btn sm alt" data-ar="dev" title="Regresar al asesor">↩ Regresar</button>' : '') + '</div>' +
@@ -3990,6 +3991,25 @@ const ALTR = (() => {
       const w = window.open('', '_blank'); say('Abriendo…');
       try { const x = await api('apiAltaArchivo', sess.token, it.id, b.dataset.n); if (!x) throw new Error('No se encontró el archivo.'); const u = URL.createObjectURL(new Blob([b64u8(x.b64)], {type: x.mime || 'application/pdf'})); if (w) w.location = u; else location.href = u; say(''); }
       catch (er) { if (w) w.close(); say(er.message, 1); } return;
+    }
+    if (a === 'ine') {
+      const w = window.open('', '_blank'); say('Armando el PDF de la INE…');
+      try {
+        const nm = it.archivos || [], f = nm.find(n => /^INE_FRENTE/.test(n)), r = nm.find(n => /^INE_REVERSO/.test(n));
+        const [xf, xr] = await Promise.all([f, r].map(n => n ? api('apiAltaArchivo', sess.token, it.id, n) : null));
+        await loadPdf(); const L = PDFLib, doc = await L.PDFDocument.create(), pg = doc.addPage([612, 792]), FB = await doc.embedFont(L.StandardFonts.HelveticaBold), F = await doc.embedFont(L.StandardFonts.Helvetica), ink = L.rgb(.06, .1, .18);
+        pg.drawText('INE · ' + String(it.nombre).slice(0, 60), {x: 56, y: 742, size: 13, font: FB, color: ink});
+        pg.drawText('Asesor: ' + eqNm(it.asesor || '') + '  ·  ' + it.fecha, {x: 56, y: 724, size: 10, font: F, color: L.rgb(.4, .45, .52)});
+        let y = 700;
+        for (const x of [xf, xr]) {
+          if (!x) continue; const u8 = b64u8(x.b64), im = /png/i.test(x.mime || '') ? await doc.embedPng(u8) : await doc.embedJpg(u8);
+          const s = Math.min(400 / im.width, 300 / im.height), w2 = im.width * s, h2 = im.height * s;
+          pg.drawImage(im, {x: (612 - w2) / 2, y: y - h2, width: w2, height: h2}); pg.drawRectangle({x: (612 - w2) / 2, y: y - h2, width: w2, height: h2, borderColor: L.rgb(.75, .78, .82), borderWidth: .6}); y -= h2 + 30;
+        }
+        if (!xf && !xr) throw new Error('No se encontraron las fotos de la INE.');
+        const u = URL.createObjectURL(new Blob([await doc.save()], {type: 'application/pdf'})); if (w) w.location = u; else location.href = u; say('');
+      } catch (er) { if (w) w.close(); say(er.message || 'No se pudo armar el PDF.', 1); }
+      return;
     }
     if (a === 'dev') { const d = c.querySelector('.ardv'); d.hidden = !d.hidden; if (!d.hidden) d.querySelector('textarea').focus(); return; }
     if (a === 'ok' || a === 'devgo') {
