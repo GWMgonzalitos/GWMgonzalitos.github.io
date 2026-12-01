@@ -7,6 +7,23 @@
      abiertas o la pestaña estuvo dormida, y las consultas no salen. Usamos un candado solo de esta pestaña. */
   const candado = async (nombre, espera, fn) => await fn();
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { lock: candado } });
+
+  /* Avisos al instante entre teléfonos (Supabase Realtime, canal de difusión).
+     Quien hace algo que genera un aviso manda una señal; los demás refrescan su campanita al momento. */
+  let canal = null; const oyentes = [];
+  function canalAv() {
+    if (canal) return canal;
+    try {
+      canal = db.channel('gwm-avisos', { config: { broadcast: { self: false } } });
+      canal.on('broadcast', { event: 'aviso' }, m => oyentes.forEach(f => { try { f((m && m.payload) || {}); } catch (e) {} }));
+      canal.subscribe();
+    } catch (e) { canal = null; }
+    return canal;
+  }
+  window.GWM_AVISO = {
+    on(f) { oyentes.push(f); canalAv(); },
+    send(t) { try { const c = canalAv(); if (c) c.send({ type: 'broadcast', event: 'aviso', payload: { t: t, ts: Date.now() } }); } catch (e) {} }
+  };
   window.GWM_DB = db;
 
   const correo = u => String(u || '').trim().toLowerCase().replace(/\s+/g, '') + DOMINIO;
