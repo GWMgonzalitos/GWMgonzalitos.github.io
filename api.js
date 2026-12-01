@@ -513,6 +513,10 @@
       return { id: id, archivos: ok };
     },
     apiAltaArchivo: (t, id, nombre) => bajarF('altas/' + id + '/' + nombre, true),
+    /* Rechazos de leads (sql/18) */
+    apiRechLista: () => rpc('api_rech_lista'),
+    apiRechGuardar: (t, id, link, nota) => rpc('api_rech_guardar', { p_id: id || null, p_link: link || '', p_nota: nota || '' }),
+    apiRechBorrar: (t, id) => rpc('api_rech_borrar', { p_id: id }),
     /* Alta de cliente → Administración (sql/16) */
     apiAltaMias: () => rpc('api_alta_mias'),
     apiAltaRevLista: (t, est) => rpc('api_alta_rev_lista', { p_est: est || 'pend' }),

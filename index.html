@@ -1082,6 +1082,14 @@ body.vdk .wrap{overflow-x:clip}
 #cnt button.stc{border:1px solid #e2e8f0;background:#fff;color:#334155;padding:4px 12px}#cnt button.stc.ok{background:#f0fdf4;border-color:#bbf7d0}#cnt button.stc.wip{background:#fffbeb;border-color:#fde68a}#cnt button.stc.no{background:#fef2f2;border-color:#fecaca}
 #cnt button.stc.ok.on{background:#16a34a;border-color:#16a34a;color:#fff}#cnt button.stc.wip.on{background:#f59e0b;border-color:#f59e0b;color:#fff}#cnt button.stc.no.on{background:#ef4444;border-color:#ef4444;color:#fff}#cnt button.stc.on b{color:#fff}
 .dl td[data-l="ÚLTIMO COMENTARIO"]{font-size:12.5px;color:#64748b;overflow-wrap:anywhere}
+.rech .rcf{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:center}.rech .rcf input{margin:0}
+.rch{margin:16px 2px 8px;font:700 12px system-ui;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+#rc-l{display:flex;flex-direction:column;gap:8px}.rcr{display:flex;align-items:center;gap:12px;border:1px solid #e6ebf2;border-left:5px solid #ef4444;border-radius:14px;padding:11px 12px;background:#fff;transition:opacity .2s,transform .2s}.rcr.fuera{opacity:0;transform:translateX(30px)}
+.rci{flex:1;min-width:0}.rci b{font-size:14px}.rci b span{font-weight:500;color:var(--mut);font-size:12px}.rci p{margin:3px 0 4px;font-size:13px;color:#334155}
+.rcl{display:inline-flex;align-items:center;gap:6px;max-width:100%;color:#0f1b2d;font:600 13px system-ui;text-decoration:none;background:#f1f5f9;border-radius:9px;padding:5px 9px}.rcl svg{width:15px;height:15px;flex:none}.rcl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rcx{display:flex;gap:6px;flex:none}.rcb,.rcok{width:40px;height:40px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#0f1b2d}.rcb.rd{color:#b91c1c;background:#fef2f2;border-color:#fecaca}
+.rcok{width:52px;height:52px;border-radius:16px;background:#16a34a;border-color:#16a34a;color:#fff;box-shadow:0 6px 14px #16a34a44}.rcok svg{width:26px;height:26px}.rcem{padding:10px 2px}
+@media(max-width:620px){.rech .rcf{grid-template-columns:1fr}.rech .rcf .rb-btn{width:100%}}
 .alm{display:flex;flex-direction:column;gap:8px}.almr{display:flex;align-items:center;gap:12px;justify-content:space-between;border:1px solid #e6ebf2;border-radius:12px;padding:10px 12px;background:#fff}.almr b{display:block;font-size:14px}.almr small{color:var(--mut);font-size:12px}.almr em{display:block;font-style:normal;color:#b91c1c;font-size:12.5px;margin-top:4px}.almr.dev{border-color:#fecaca;background:#fff7f7}
 .alst{flex:none;font:700 12px system-ui;padding:4px 10px;border-radius:20px;background:#f1f5f9;color:#475569;white-space:nowrap}.alst.v{background:#dcfce7;color:#166534}.alst.a{background:#fef3c7;color:#92400e}.alst.r{background:#fee2e2;color:#b91c1c}
 .altr .rb-seg{margin-bottom:12px}.altr .rb-seg b{margin-left:4px;background:#ef4444;color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
@@ -1122,8 +1130,8 @@ body.vdk .wrap{overflow-x:clip}
 <body>
 <div class="wrap"><div id="app"><p style="color:#94a3b8;padding:16px">Cargando…</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=20261201"></script>
-<script src="api.js?v=20261201"></script>
+<script src="config.js?v=20261201b"></script>
+<script src="api.js?v=20261201b"></script>
 <script src="ine-editor.js"></script>
 <script>
 
@@ -1143,7 +1151,7 @@ const BOOT=window.__GWM_B.boot, QR_STATE=window.__GWM_B.qrState, SCAN=window.__G
 const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const TEMPS=['Rechazado','Frío','Tibio','Caliente','Vendido'];
 const TS={Rechazado:['#374151','#fff','✕'],'Frío':['#dbeafe','#1d4ed8','❄️'],Tibio:['#ffedd5','#c2410c','🌡️'],Caliente:['#fecaca','#b91c1c','🔥'],Vendido:['#bbf7d0','#15803d','✅']};
-const SEC=['altasr','cont','facs','alta','asis','rol','reg','mia','rolv','sol','rec','fact','inv','acc','plc','bit','pv','kpi','kdia'];
+const SEC=['rech','altasr','cont','facs','alta','asis','rol','reg','mia','rolv','sol','rec','fact','inv','acc','plc','bit','pv','kpi','kdia'];
 const PERSONAL='Redes personales';
 const DIAS_ROJO=2,LIM=300;
 const dayK=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -1305,7 +1313,7 @@ function cfgHTML(){EQS={};(cfg.asesores||[]).forEach(a=>{EQS[a]=eqDe(a)});const 
 <label>Cuenta BANORTE<input class="cfgi" id="r4" value="${esc(rb('BANORTE'))}"></label><label>Cuenta BBVA<input class="cfgi" id="r5" value="${esc(rb('BBVA'))}"></label></div></div>
 <button class="btn sm" data-act="savecfg">Guardar configuración</button>`}
 function intHTML(){const r=sess.r,G=r==='G';
- let TB=r==='L'?[['kpi','REDES'],['kdia','Leads, citas y visitas']]:r==='P'?[['bit','Bitácora']]:r==='F'?[['sol','Solicitudes'],['cont','Contratos'],['kpi',"KPI's"]]:G?[['datos','DATOS'],['asesor','Por asesor'],['sol','Solicitudes'],['cont','Contratos'],['kpi',"KPI's"],['bit','Bitácora'],['asis','Asistencia'],['rol','Rol de piso'],['plc','Prueba de manejo'],['cfg','Configuración']]:r==='R'?[['datos','DATOS'],['bit','Bitácora'],['asis','Asistencia'],['rol','Rol de piso'],['plc','Prueba de manejo']]:[['asesor','Mis clientes'],['reg','Registro'],['sol','Solicitudes'],['bit','Bitácora']].concat(sess.rec?[['rec','Aplicación de recibo']]:[],[['mia','Asistencia'],['rolv','Rol de piso'],['plc','Prueba de manejo']]);
+ let TB=r==='L'?[['kpi','REDES'],['kdia','Leads, citas y visitas'],['rech','Rechazos de leads']]:r==='P'?[['bit','Bitácora']]:r==='F'?[['sol','Solicitudes'],['cont','Contratos'],['kpi',"KPI's"]]:G?[['datos','DATOS'],['asesor','Por asesor'],['sol','Solicitudes'],['cont','Contratos'],['kpi',"KPI's"],['bit','Bitácora'],['asis','Asistencia'],['rol','Rol de piso'],['plc','Prueba de manejo'],['rech','Rechazos de leads'],['cfg','Configuración']]:r==='R'?[['datos','DATOS'],['bit','Bitácora'],['asis','Asistencia'],['rol','Rol de piso'],['plc','Prueba de manejo']]:[['asesor','Mis clientes'],['reg','Registro'],['sol','Solicitudes'],['bit','Bitácora']].concat(sess.rec?[['rec','Aplicación de recibo']]:[],[['mia','Asistencia'],['rolv','Rol de piso'],['plc','Prueba de manejo'],['rech','Rechazos de leads']]);
  if(r==='A')TB=[['altasr','Altas de clientes'],['fact','Facturador'],['facs','Facturas']];else{const i=TB.findIndex(x=>x[0]==='sol');let k=i<0?TB.length:i+1;if(sess.alta){TB.splice(k,0,['alta','Alta de cliente']);k++}if(sess.fact){TB.splice(k,0,['fact','Facturador']);TB.push(['facs','Facturas'])}}if(r==='N')TB=[['sol','Solicitudes'],['alta','Alta de cliente'],['inv','Inventario'],['facs','Facturas']];
 if(r!=='P'&&r!=='L'&&r!=='F'&&(r!=='V'||sess.inv)){const i=TB.findIndex(x=>x[0]==='fact');TB.splice(i<0?TB.length:i+1,0,['inv','Inventario'])}
  if(sess.pv){const i=TB.findIndex(x=>x[0]==='inv'),j=TB.findIndex(x=>x[0]==='fact');TB.splice(i>=0?i+1:j>=0?j+1:TB.length,0,['pv','Post-venta'])}
@@ -1382,7 +1390,7 @@ function miaSec(){const k=hoy(),z=asis.find(x=>x.f===k&&x.a===sess.a);if(!(k in 
  const c=(t,v)=>`<div class="info" style="flex:1;min-width:180px;margin:0"><b style="display:block;font-size:12px;text-transform:uppercase;color:var(--mut)">${t}</b><span style="font-size:20px;font-weight:700">${v}</span></div>`;
  return `<h3 style="margin:0 0 4px">${esc(sess.a)}</h3><p class="sub">${fIso(k)}</p><div style="display:flex;gap:10px;flex-wrap:wrap">${c('Hora de llegada',z?z.h.slice(0,5):'Sin registrar')}${c('Hora de comida',it?esc(it.h):'—')}${c('¿Tiene piso?',d&&d.length?(it?'Sí':'No'):'Rol aún no publicado')}</div>${z?'':'<p class="sub" style="margin-top:12px">Para registrar tu asistencia escanea el QR del día en la agencia.</p>'}`}
 const rolViewSec=()=>`<label style="max-width:220px">Fecha<input type="date" data-g="rd" value="${rdate()}"></label><div style="margin-top:12px">${rolTbl(rdate())}</div>`;
-function renderSec(){if(view!=='int')return;const e=$('#sec');if(!e)return;e.innerHTML=tab==='sol'?solSec():tab==='asis'?asisSec():tab==='rol'?rolSec():tab==='reg'?formCard():tab==='mia'?miaSec():tab==='rec'?'<div id="rbapp"></div>':tab==='fact'?'<div id="fxapp"></div>':tab==='inv'?'<div id="invapp"></div>':tab==='acc'?'<div id="accapp"></div>':tab==='plc'?'<div id="plapp"></div>':tab==='bit'?'<div id="bitapp"></div>':tab==='alta'?'<div id="altaapp"></div>':tab==='altasr'?'<div id="arapp"></div>':tab==='facs'?'<div id="facsapp"></div>':tab==='kpi'?'<div id="kpiapp"></div>':tab==='kdia'?'<div id="kdapp"></div>':tab==='cont'?'<div id="contapp"></div>':tab==='pv'?'<div id="pvapp"></div>':rolViewSec();if(tab==='reg')fillForm();if(tab==='rol')renumber();if(tab==='rec'&&sess.rec)RB.mount($('#rbapp'));if(tab==='fact'&&sess.fact)FX.mount($('#fxapp'));if(tab==='inv'&&(sess.r!=='V'||sess.inv))INVV.mount($('#invapp'));if(tab==='acc'&&sess.owner)ACC.mount($('#accapp'));if(tab==='plc')PL.mount($('#plapp'));if(tab==='bit')BIT.mount($('#bitapp'));if(tab==='pv')PV.mount($('#pvapp'));if(tab==='kpi')KPI.mount($('#kpiapp'));if(tab==='cont'&&(sess.r==='F'||sess.r==='G'))CONT.mount($('#contapp'));if(tab==='alta'&&sess.alta)ALTA.mount($('#altaapp'));if(tab==='altasr'&&(sess.r==='A'||sess.r==='G'))ALTR.mount($('#arapp'));if(tab==='facs'&&(sess.fact||sess.r==='N'))FAC.mount($('#facsapp'));if(tab==='kdia')KDIA.mount($('#kdapp'))}
+function renderSec(){if(view!=='int')return;const e=$('#sec');if(!e)return;e.innerHTML=tab==='sol'?solSec():tab==='asis'?asisSec():tab==='rol'?rolSec():tab==='reg'?formCard():tab==='mia'?miaSec():tab==='rec'?'<div id="rbapp"></div>':tab==='fact'?'<div id="fxapp"></div>':tab==='inv'?'<div id="invapp"></div>':tab==='acc'?'<div id="accapp"></div>':tab==='plc'?'<div id="plapp"></div>':tab==='bit'?'<div id="bitapp"></div>':tab==='alta'?'<div id="altaapp"></div>':tab==='altasr'?'<div id="arapp"></div>':tab==='rech'?'<div id="rcapp"></div>':tab==='facs'?'<div id="facsapp"></div>':tab==='kpi'?'<div id="kpiapp"></div>':tab==='kdia'?'<div id="kdapp"></div>':tab==='cont'?'<div id="contapp"></div>':tab==='pv'?'<div id="pvapp"></div>':rolViewSec();if(tab==='reg')fillForm();if(tab==='rol')renumber();if(tab==='rec'&&sess.rec)RB.mount($('#rbapp'));if(tab==='fact'&&sess.fact)FX.mount($('#fxapp'));if(tab==='inv'&&(sess.r!=='V'||sess.inv))INVV.mount($('#invapp'));if(tab==='acc'&&sess.owner)ACC.mount($('#accapp'));if(tab==='plc')PL.mount($('#plapp'));if(tab==='bit')BIT.mount($('#bitapp'));if(tab==='pv')PV.mount($('#pvapp'));if(tab==='kpi')KPI.mount($('#kpiapp'));if(tab==='cont'&&(sess.r==='F'||sess.r==='G'))CONT.mount($('#contapp'));if(tab==='alta'&&sess.alta)ALTA.mount($('#altaapp'));if(tab==='altasr'&&(sess.r==='A'||sess.r==='G'))ALTR.mount($('#arapp'));if(tab==='rech'&&'VNLG'.indexOf(sess.r)>=0)RECH.mount($('#rcapp'));if(tab==='facs'&&(sess.fact||sess.r==='N'))FAC.mount($('#facsapp'));if(tab==='kdia')KDIA.mount($('#kdapp'))}
 
 
 function snapModal(m){const o=m.querySelector('.ov'),a=document.activeElement,k={sc:o?o.scrollTop:0,ct:'',vals:{},focus:null,pos:0},t=m.querySelector('#ct');
@@ -3884,6 +3892,64 @@ const KPI = (() => {
   function mount(el) { box = el; wire(); cfgOpen = false; load(mes || nowK()) }
   return {mount};
 })();
+/* ===== Rechazos de leads: el asesor publica el link, Redes lo atiende ===== */
+const RECH = (() => {
+  const K = {ok: SV('<path d="M4 10.5l4 4 8-9"/>', 24), pen: SV('<path d="M13.5 3.5l3 3L7 16H4v-3z"/>', 18), trash: SV('<path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/>', 18),
+    link: SV('<path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5L9.8 5.2"/><path d="M11.5 8.5a3.5 3.5 0 0 0-5 0L4 11a3.5 3.5 0 0 0 5 5l1.2-1.2"/>', 16)};
+  let root = null, L = [], ed = null, tmr = 0;
+  const live = () => root && document.body.contains(root);
+  const redes = () => sess.r === 'L' || sess.r === 'G';
+  const corto = u => String(u || '').replace(/^https?:\/\/(www\.)?/i, '').slice(0, 60) + (String(u || '').length > 70 ? '…' : '');
+  const hace = t => { const m = Math.max(0, Math.floor((Date.now() - Date.parse(t)) / 6e4)); return m < 1 ? 'ahorita' : m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.floor(m / 60) + ' h' : 'hace ' + Math.floor(m / 1440) + ' d' };
+  async function cargar(quieto) {
+    const b = root.querySelector('#rc-l'); if (!quieto) b.innerHTML = '<p class="mut">Cargando…</p>';
+    try { L = await api('apiRechLista', sess.token) || []; } catch (e) { if (!quieto) b.innerHTML = '<div class="rb-msg er">' + esc(e.message) + '</div>'; return; }
+    if (live()) pinta();
+  }
+  function pinta() {
+    const b = root.querySelector('#rc-l'), n = root.querySelector('#rc-n');
+    if (n) n.textContent = L.length ? L.length + (L.length === 1 ? ' pendiente' : ' pendientes') : '';
+    b.innerHTML = L.length ? L.map(r => '<div class="rcr" data-id="' + r.id + '"><div class="rci"><b>' + (redes() ? esc(eqNm(r.asesor || '')) + ' · ' : '') + '<span>' + hace(r.ts) + (r.editado ? ' · editado' : '') + '</span></b>' +
+        (r.nota ? '<p>' + esc(r.nota) + '</p>' : '') + '<a href="' + esc(r.link) + '" target="_blank" rel="noopener" class="rcl" data-rc="abre">' + K.link + '<span>' + esc(corto(r.link)) + '</span></a></div>' +
+        '<div class="rcx">' + (redes() ? '<button type="button" class="rcok" data-rc="ok" title="Ya lo rechacé" aria-label="Ya lo rechacé">' + K.ok + '</button>' :
+          '<button type="button" class="rcb" data-rc="ed" title="Editar" aria-label="Editar">' + K.pen + '</button><button type="button" class="rcb rd" data-rc="del" title="Quitar" aria-label="Quitar">' + K.trash + '</button>') + '</div></div>').join('')
+      : '<p class="mut rcem">' + (redes() ? 'No hay leads por rechazar. 🎉' : 'No tienes rechazos pendientes.') + '</p>';
+  }
+  function form() {
+    return redes() && sess.r === 'L' ? '' : '<div class="rcf"><input id="rc-link" inputmode="url" placeholder="Pega el link del lead (https://…)"><input id="rc-nota" placeholder="Cliente o motivo (opcional)"><button type="button" class="rb-btn" id="rc-go">' + (ed ? 'Guardar' : 'Publicar') + '</button>' + (ed ? '<button type="button" class="rb-btn alt" id="rc-cn">Cancelar</button>' : '') + '</div><div class="rb-msg" id="rc-msg"></div>';
+  }
+  function mount(e) {
+    root = e; ed = null; clearInterval(tmr);
+    e.innerHTML = '<div class="rb rech"><h2>Rechazos de leads</h2><p class="rb-sub">' + (sess.r === 'L' ? 'Los links que mandan los asesores. Ábrelo, recházalo en el sistema y dale ✓: se quita para los dos.' : 'Pega aquí el link del lead que hay que rechazar. Redes lo ve al momento; cuando lo rechace, se quita solo de tu lista.') + '</p>' +
+      '<div id="rc-fw">' + form() + '</div><div class="rch"><span id="rc-n"></span></div><div id="rc-l"></div></div>';
+    cargar(); tmr = setInterval(() => { if (!live()) return clearInterval(tmr); if (!document.hidden) cargar(1); }, 30000);
+  }
+  const say = (t, bad) => { const m = root.querySelector('#rc-msg'); if (m) { m.textContent = t || ''; m.className = 'rb-msg' + (bad ? ' er' : '') } };
+  const reform = () => { root.querySelector('#rc-fw').innerHTML = form(); if (ed) { root.querySelector('#rc-link').value = ed.link; root.querySelector('#rc-nota').value = ed.nota || ''; root.querySelector('#rc-link').focus(); } };
+  async function publicar() {
+    const l = root.querySelector('#rc-link').value.trim(), n = root.querySelector('#rc-nota').value.trim(), b = root.querySelector('#rc-go');
+    if (!/^https?:\/\/\S+$/i.test(l)) return say('Pega el link completo del lead (empieza con https://).', 1);
+    b.disabled = true; say(ed ? 'Guardando…' : 'Publicando…');
+    try { await api('apiRechGuardar', sess.token, ed && ed.id, l, n); toast(ed ? '✔ Link corregido' : '✔ Publicado. Redes ya lo ve.'); ed = null; reform(); cargar(1); }
+    catch (er) { b.disabled = false; say(er.message, 1); }
+  }
+  document.addEventListener('click', async ev => {
+    if (!live() || !ev.target.closest) return;
+    if (ev.target.closest('#rc-go')) return publicar();
+    if (ev.target.closest('#rc-cn')) { ed = null; reform(); return; }
+    const b = ev.target.closest('[data-rc]'); if (!b || !root.contains(b)) return;
+    const row = b.closest('.rcr'), it = row && L.find(x => x.id === row.dataset.id), a = b.dataset.rc; if (!it || a === 'abre') return;
+    if (a === 'ed') { ed = it; reform(); window.scrollTo({top: 0, behavior: 'smooth'}); return; }
+    if (a === 'del' || a === 'ok') {
+      if (a === 'del' && !confirm('¿Quitar este link? Redes ya no lo verá.')) return;
+      row.classList.add('fuera'); L = L.filter(x => x.id !== it.id);
+      try { await api('apiRechBorrar', sess.token, it.id); if (a === 'ok') toast('✔ Listo, se quitó para los dos.'); setTimeout(pinta, 220); }
+      catch (er) { toast(er.message); cargar(1); }
+    }
+  });
+  document.addEventListener('keydown', ev => { if (live() && ev.key === 'Enter' && ev.target && (ev.target.id === 'rc-link' || ev.target.id === 'rc-nota')) publicar(); });
+  return {mount};
+})();
 /* ===== Altas de clientes: revisión de Administración ===== */
 const ALTR = (() => {
   const b64u8 = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
@@ -4212,8 +4278,8 @@ const HOME = (() => {
     form: SV('<path d="M4 3.5h8l4 4v9H4zM12 3.5v4h4M7 11h6M7 13.8h4"/>', 18)
   };
   let NV = [];
-  const ICN = {altasr: IC.alta, asesor: IC.users, datos: IC.doc2, reg: IC.doc, sol: IC.doc2, bit: IC.book, kpi: IC.mega, kdia: IC.doc2, cont: IC.goal, mia: IC.clock, asis: IC.clock, rol: IC.cal, rolv: IC.cal, plc: IC.plate, cfg: IC.gear, acc: IC.key};
-  const MK = ['alta', 'fact', 'inv', 'pv', 'rec', 'facs'], SCK = ['asis', 'rol', 'mia', 'rolv', 'plc', 'cfg', 'acc'];
+  const ICN = {rech: SV('<circle cx="8" cy="7" r="3"/><path d="M2.5 17a5.5 5.5 0 0 1 11 0M13.5 8.5l4 4M17.5 8.5l-4 4"/>', 20), altasr: IC.alta, asesor: IC.users, datos: IC.doc2, reg: IC.doc, sol: IC.doc2, bit: IC.book, kpi: IC.mega, kdia: IC.doc2, cont: IC.goal, mia: IC.clock, asis: IC.clock, rol: IC.cal, rolv: IC.cal, plc: IC.plate, cfg: IC.gear, acc: IC.key};
+  const MK = ['alta', 'fact', 'inv', 'pv', 'rec', 'facs'], SCK = ['asis', 'rol', 'mia', 'rolv', 'plc', 'rech', 'cfg', 'acc'];
   const mk = x => [x[0], sess.r === 'V' && x[0] === 'asesor' ? 'Clientes de piso' : x[1], ICN[x[0]] || IC.doc, ''];
   const T1 = () => NV.filter(x => !MK.includes(x[0]) && !SCK.includes(x[0])).map(mk);
   const T2 = () => NV.filter(x => SCK.includes(x[0])).map(mk);
@@ -4357,6 +4423,7 @@ const HOME = (() => {
       const m = d.dm || {}, h = d.dh || {};
       add('kpi', IC.mega, 'REDES', m.leads, 'leads este mes', [P(m.citas, m.citas + ' citas', 'v'), P(m.vis, pl(m.vis, 'visita', 'visitas'), 'a')]);
       add('kdia', IC.doc2, 'Leads, citas y visitas', h.leads, 'leads hoy', [P(h.citas, h.citas + ' citas', 'v'), P(h.vis, pl(h.vis, 'visita', 'visitas'), '')]);
+      add('rech', IC.users, 'Rechazos de leads', d.rech, 'por rechazar', [P(d.rech, 'Ábrelos y dales ✓', 'r')]);
       add('kpi', IC.goal, 'Conversión', m.leads ? (Math.round((m.vis || 0) / m.leads * 1000) / 10) + '%' : '—', 'de lead a visita', []);
     }
     return L;
@@ -4370,6 +4437,7 @@ const HOME = (() => {
     if (k === 'plc') return d.plu ? pl(d.plu, 'placa prestada', 'placas prestadas') : pl(d.pl || 0, 'placa libre', 'placas libres');
     if (k === 'acc') return 'Tus accesos y claves';
     if (k === 'cfg') return 'Listas, equipos y usuarios';
+    if (k === 'rech') return d.rech ? pl(d.rech, 'pendiente', 'pendientes') : 'Manda links a Redes';
     if (k === 'asis') return d.asis ? N0(d.asis.lleg) + ' de ' + N0(d.asis.tot) : '';
     if (k === 'rol') return d.rol && d.rol.length != null ? pl(d.rol.length, 'turno hoy', 'turnos hoy') : '';
     if (k === 'asesor') return pl(d.nase || 0, 'asesor', 'asesores');
@@ -4390,11 +4458,11 @@ const HOME = (() => {
   function after() { ini() }
   // Barra de abajo (celular). [clave, nombre corto] · '+' = botón rojo
   const BARS = {V: [['mia', 'Asistencia'], ['+', 'reg'], ['rolv', 'Rol de piso']], G: [['asesor', 'Por asesor'], ['rol', 'Rol de piso'], ['plc', 'Prueba']],
-    R: [['plc', 'Prueba']], F: [], A: [['altasr', 'Altas']], N: [['+', 'lnk']], P: [], L: [['+', 'kdia']]};
+    R: [['plc', 'Prueba']], F: [], A: [['altasr', 'Altas']], N: [['+', 'lnk']], P: [], L: [['rech', 'Rechazos'], ['+', 'kdia']]};
   function barKeys() { return (BARS[sess.r] || []).filter(x => x[0] === '+' ? (x[1] === 'lnk' || has(x[1])) : has(x[0])) }
   function bar() {
     if (!sess) return '';
-    const d = INI || {}, bd = {sol: sess.r === 'F' ? (d.nue7 != null ? d.nue7 : d.nue) : d.sol && (d.sol.e7 != null ? d.sol.e7 : d.sol.emi)};
+    const d = INI || {}, bd = {rech: sess.r === 'L' ? d.rech : 0, sol: sess.r === 'F' ? (d.nue7 != null ? d.nue7 : d.nue) : d.sol && (d.sol.e7 != null ? d.sol.e7 : d.sol.emi)};
     const it = (k, n, ic, h) => '<button class="' + (tab === k ? 'on' : '') + '" ' + (h ? 'data-h="' + h + '"' : 'data-act="tab" data-v="' + k + '"') + '>' + ic + '<span>' + n + '</span>' + (bd[k] ? '<em>' + (bd[k] > 9 ? '9+' : bd[k]) + '</em>' : '') + '</button>';
     return '<nav class="hbar" id="hbar">' + it('home', 'Inicio', I.home) + barKeys().map(x => x[0] === '+' ? (x[1] === 'lnk' ? '<button class="rg" data-h="lnk" aria-label="Copiar mi link">' + SV('<path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5L9.8 5.2"/><path d="M11.5 8.5a3.5 3.5 0 0 0-5 0L4 11a3.5 3.5 0 0 0 5 5l1.2-1.2"/>', 24) + '</button>' :
       '<button class="rg" data-act="tab" data-v="' + x[1] + '" aria-label="' + esc(nom(x[1])) + '">' + SV('<path d="M10 4v12M4 10h12"/>', 26) + '</button>') : it(x[0], x[1], ICN[x[0]] || (MODS().find(m => m[0] === x[0]) || [])[2] || IC.doc)).join('') +
