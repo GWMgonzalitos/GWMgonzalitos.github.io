@@ -4309,7 +4309,7 @@ const HOME = (() => {
     APF = true;
   }
   const nPv = () => { try { return (typeof PV !== 'undefined' && sess && sess.r === 'V' && sess.pv) ? PV.due().length : 0 } catch (e) { return 0 } };
-  const nBell = () => { try { const na = altB().length; if (sess && sess.r === 'G') return apN().length + na; return nPv() + SF.length + na } catch (e) { return 0 } };
+  const nBell = () => { try { const na = altB().length + rcB().length; if (sess && sess.r === 'G') return apN().length + na; return nPv() + SF.length + na } catch (e) { return 0 } };
   async function pollSF() {
     if (!sess || sess.r !== 'V' || !sess.fact || typeof api !== 'function' || document.hidden) return;
     let l; try { l = await api('apiFactCuentas', sess.token) } catch (e) { return }
@@ -4357,9 +4357,26 @@ const HOME = (() => {
     if (!sess || INIp) return; const k = sess.u + '|' + sess.r;
     if (!force && INIu === k && Date.now() - INIt < 45000) return;
     if (INIu !== k) INI = null;
+    const antes = INI ? nBell() : -1;
     INIp = true; try { INI = await api('apiInicio', sess.token); INIu = k; INIt = Date.now() } catch (e) { } INIp = false;
     const b = document.getElementById('h2'); if (b && tab === 'home') { b.innerHTML = body(); } const t = document.getElementById('hbar'); if (t) t.outerHTML = bar();
+    badge(); if (antes >= 0 && nBell() > antes) ding();
   }
+  /* Sonido de notificación (el navegador solo deja sonar después de que la persona tocó la pantalla una vez) */
+  let AC = null;
+  document.addEventListener('pointerdown', () => { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }, {passive: true});
+  function ding() {
+    try {
+      if (!AC) return; const t0 = AC.currentTime;
+      [[880, 0], [1320, .16]].forEach(([f, d]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(.25, t0 + d + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + d + .35);
+        o.connect(g).connect(AC.destination); o.start(t0 + d); o.stop(t0 + d + .4); });
+      if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+    } catch (e) {}
+  }
+  /* Revisa avisos nuevos cada 30 segundos mientras la app está abierta */
+  setInterval(() => { try { if (sess && view === 'int' && !document.hidden) ini(true); } catch (e) {} }, 30000);
+  document.addEventListener('visibilitychange', () => { try { if (!document.hidden && sess && view === 'int') ini(true); } catch (e) {} });
   function hero() {
     const d = INI || {}, r = sess.r;
     const H = (k, ic, t, s, bt, ok) => '<div class="h2h' + (ok ? ' ok' : '') + '"' + (k ? ' data-act="tab" data-v="' + k + '"' : '') + '><i>' + ic + '</i><div><b>' + t + '</b><small>' + s + '</small></div>' + (bt || '') + '</div>';
@@ -4481,6 +4498,8 @@ const HOME = (() => {
   const altB = () => { const d = (typeof INI !== 'undefined' && INI) || {}, s = seenL();
     if (sess && (sess.r === 'A' || sess.r === 'G')) return (d.altl || []).filter(x => s.indexOf('al:' + x.id) < 0);
     return (d.alts || []).filter(x => s.indexOf('al:' + x.id + ':' + x.e) < 0); };
+  const rcB = () => { const d = (typeof INI !== 'undefined' && INI) || {}, s = seenL(); return sess && sess.r === 'L' ? (d.rechl || []).filter(x => s.indexOf('rc:' + x.id) < 0) : []; };
+  const rcH = () => rcB().map(x => '<button class="hmn nw" data-h="rcn" data-id="rc:' + esc(x.id) + '"><span class="hmi s">' + IC.users + '</span><span><b>Rechazar lead de ' + esc(eqNm(x.a || '')) + '</b><small>' + esc(x.n || 'Abre el link y dale ✓') + '</small></span><span class="hmc">' + I.chev + '</span></button>').join('');
   const altH = () => altB().map(x => sess.r === 'A' || sess.r === 'G' ?
       '<button class="hmn nw" data-h="alt" data-id="al:' + esc(x.id) + '"><span class="hmi s">' + IC.alta + '</span><span><b>Alta nueva: ' + esc(x.n) + '</b><small>' + esc(eqNm(x.a || '')) + ' · ponle su No. de cliente</small></span><span class="hmc">' + I.chev + '</span></button>' :
       '<button class="hmn nw" data-h="alt" data-id="al:' + esc(x.id) + ':' + esc(x.e) + '"><span class="hmi s">' + IC.alta + '</span><span><b>' + (x.e === 'ok' ? 'No. de cliente ' + esc(x.no) + ' para ' + esc(x.n) : 'Te regresaron el alta de ' + esc(x.n)) + '</b><small>' + (x.e === 'ok' ? 'Ya puedes facturarlo; se llena solo en el Facturador' : esc(x.nota || 'Revisa qué falta')) + '</small></span><span class="hmc">' + I.chev + '</span></button>').join('');
@@ -4494,7 +4513,7 @@ const HOME = (() => {
     const ago = t => { const d = Math.floor((Date.now() - t) / 864e5); return d < 1 ? 'Toca hoy' : 'Vencido hace ' + d + (d === 1 ? ' día' : ' días') };
     const hs = SF.map(x => '<button class="hmn" data-h="pdf" data-f="' + esc(x.folio) + '"><span class="hmi s">' + IC.doc + '</span><span><b>Falta el PDF de la factura' + (x.noFactura ? ' ' + esc(x.noFactura) : '') + '</b><small>' + esc(x.nombre) + ' · súbela para que quede en su cuenta</small></span><span class="hmc">' + I.chev + '</span></button>').join('');
     const hp = l.map(x => '<button class="hmn" data-h="seg" data-f="' + esc(x.folio) + '"><span class="hmi s">' + IC.phone + '</span><span><b>' + esc(x.nombre) + '</b><small>' + esc(x.t) + ' · ' + ago(x.desde) + '</small></span><span class="hmc">' + I.chev + '</span></button>').join('');
-    return '<div class="hmpn hmpb"><div class="hmpt">Notificaciones</div>' + (altH() + hs + hp || '<p class="mut hmem">No tienes notificaciones por ahora.</p>') + '</div>';
+    return '<div class="hmpn hmpb"><div class="hmpt">Notificaciones</div>' + (rcH() + altH() + hs + hp || '<p class="mut hmem">No tienes notificaciones por ahora.</p>') + '</div>';
   }
   function menu() {
     const h = modsV().map(x => { const ok = okM(x[0]); return ok ?
@@ -4522,6 +4541,7 @@ const HOME = (() => {
     if (a === 'lnk') { const u = lnkUrl(), ok = () => toast('Link copiado. Compártelo con tu cliente.'); try { navigator.clipboard.writeText(u).then(ok, () => prompt('Copia tu link:', u)) } catch (x) { prompt('Copia tu link:', u) } return }
     if (a === 'menu' || a === 'bell' || a === 'mas') { const same = o && o.className === a; close(); if (!same) show(a); return }
     if (a === 'x') { close(); return }
+    if (a === 'rcn') { mark(rcB().map(x => 'rc:' + x.id)); close(); tab = 'rech'; render(); badge(); return }
     if (a === 'alt') { mark([t.dataset.id]); close(); tab = (sess.r === 'A' || sess.r === 'G') ? 'altasr' : 'alta'; render(); badge(); return }
     if (a === 'apt') { mark([t.dataset.id]); close(); tab = 'inv'; ui = { mes: MES0(), ases: '', uni: '', temp: '', q: '', dia: '', asc: false, open: null, del: false, lim: LIM }; render(); badge(); return }
     if (a === 'apall') { mark(AP.map(x => x.id)); badge(); show('bell'); return }
