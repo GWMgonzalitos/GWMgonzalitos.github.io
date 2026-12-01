@@ -1096,7 +1096,7 @@ body.vdk .wrap{overflow-x:clip}
 #ar-l{display:flex;flex-direction:column;gap:10px}.arc{border:1px solid #e6ebf2;border-left:5px solid #f59e0b;border-radius:14px;padding:12px 14px;background:#fff}.arc.ok{border-left-color:#22c55e}.arc.dev{border-left-color:#ef4444}
 .arh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.arh b{font-size:15px}.arh small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 .ard{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;color:#334155;font-size:13px}.ard span{display:inline-flex;align-items:center;gap:5px}.ard svg{width:14px;height:14px}
-.arf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.arf button{display:inline-flex;align-items:center;gap:6px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px;padding:6px 10px;font:600 12px system-ui;color:#0f1b2d;cursor:pointer}.arf button:hover{background:#eef2f7}.arf button.ine{background:#0f1b2d;color:#fff;border-color:#0f1b2d}.arf svg{width:15px;height:15px}
+.arf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.arf button{display:inline-flex;align-items:center;gap:6px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px;padding:6px 10px;font:600 12px system-ui;color:#0f1b2d;cursor:pointer}.arf button:hover{background:#eef2f7}.albr{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.arhr{display:flex;align-items:center;gap:8px}.arf button.ine{background:#0f1b2d;color:#fff;border-color:#0f1b2d}.arf svg{width:15px;height:15px}
 .arn{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#fef2f2;color:#991b1b;font-size:13px}
 .arx{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.arx input{flex:1 1 160px;max-width:240px;margin:0}.ardv{margin-top:8px;display:flex;flex-direction:column;gap:6px}.ardv[hidden]{display:none}.ardv textarea{margin:0}
 .fch.fci{background:#0f1b2d!important;color:#fff!important;font-weight:800}.fch.fcse{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.02em}
@@ -1130,8 +1130,8 @@ body.vdk .wrap{overflow-x:clip}
 <body>
 <div class="wrap"><div id="app"><p style="color:#94a3b8;padding:16px">Cargando…</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=20261201c"></script>
-<script src="api.js?v=20261201c"></script>
+<script src="config.js?v=20261201d"></script>
+<script src="api.js?v=20261201d"></script>
 <script src="ine-editor.js"></script>
 <script>
 
@@ -3967,7 +3967,7 @@ const ALTR = (() => {
   function pinta() {
     root.querySelector('#ar-seg').innerHTML = EST.map(x => '<button type="button" data-ar="est" data-v="' + x[0] + '" class="' + (x[0] === est ? 'on' : '') + '">' + x[1] + (N[x[0]] ? ' <b>' + N[x[0]] + '</b>' : '') + '</button>').join('');
     root.querySelector('#ar-l').innerHTML = L.length ? L.map(a => '<div class="arc ' + a.estado + '" data-id="' + a.id + '"><div class="arh"><div><b>' + esc(a.nombre) + '</b><small>' + esc(eqNm(a.asesor || '')) + ' · ' + esc(a.fecha) + '</small></div>' +
-      (a.estado === 'ok' ? '<span class="alst v">No. ' + esc(a.noCliente) + '</span>' : a.estado === 'dev' ? '<span class="alst r">↩ Regresada</span>' : '') + '</div>' +
+      '<span class="arhr">' + (a.estado === 'ok' ? '<span class="alst v">No. ' + esc(a.noCliente) + '</span>' : a.estado === 'dev' ? '<span class="alst r">↩ Regresada</span>' : '') + '<button type="button" class="albr" data-ar="borr" title="Borrar" aria-label="Borrar alta">' + SV('<path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/>', 17) + '</button></span></div>' +
       '<div class="ard">' + (a.telefono ? '<span>' + IC.phone + esc(a.telefono) + '</span>' : '') + (a.correo ? '<span>' + esc(a.correo) + '</span>' : '') + '</div>' +
       '<div class="arf">' + ((a.archivos || []).some(n => /^INE_(FRENTE|REVERSO)/.test(n)) ? '<button type="button" class="ine" data-ar="ine">' + IC.file + '<span>INE (ambos lados)</span></button>' : '') +
         (a.archivos || []).filter(n => !/^INE_(FRENTE|REVERSO)/.test(n)).map(n => '<button type="button" data-ar="ver" data-n="' + esc(n) + '">' + IC.file + '<span>' + esc(n.replace(/\.(pdf|jpg)$/i, '').replace(/_/g, ' ').replace(/^HOJA ALTA$/, 'Hoja completa')) + '</span></button>').join('') + '</div>' +
@@ -3991,6 +3991,10 @@ const ALTR = (() => {
       const w = window.open('', '_blank'); say('Abriendo…');
       try { const x = await api('apiAltaArchivo', sess.token, it.id, b.dataset.n); if (!x) throw new Error('No se encontró el archivo.'); const u = URL.createObjectURL(new Blob([b64u8(x.b64)], {type: x.mime || 'application/pdf'})); if (w) w.location = u; else location.href = u; say(''); }
       catch (er) { if (w) w.close(); say(er.message, 1); } return;
+    }
+    if (a === 'borr') {
+      if (!confirm('¿Borrar el alta de ' + it.nombre + '? Ya no la verá nadie.')) return;
+      b.disabled = true; try { await api('apiAltaBorrar', sess.token, it.id); AV('alta'); toast('Alta borrada.'); cargar(); } catch (er) { b.disabled = false; say(er.message, 1); } return;
     }
     if (a === 'ine') {
       const w = window.open('', '_blank'); say('Armando el PDF de la INE…');
@@ -4885,11 +4889,14 @@ const ALTA = (() => {
     if (!l || !l.length || !live()) { b.innerHTML = ''; return; }
     b.innerHTML = '<h3 class="fx-h">Mis altas</h3><div class="alm">' + l.slice(0, 15).map(a => { const e = EST[a.estado] || EST.viejo;
       return '<div class="almr ' + a.estado + '"><div><b>' + esc(a.nombre) + '</b><small>' + esc(a.fecha) + (a.revPor ? ' · revisó ' + esc(a.revPor) : '') + '</small>' + (a.estado === 'dev' && a.nota ? '<em>' + esc(a.nota) + '<br>Vuelve a hacer el alta con lo que falta.</em>' : '') + '</div>' +
-        (a.estado === 'ok' ? '<span class="alst v">No. ' + esc(a.noCliente) + '</span>' : e[1] && a.estado !== 'viejo' ? '<span class="alst ' + e[2] + '">' + e[0] + ' ' + e[1] + '</span>' : '') + '</div>'; }).join('') + '</div>';
+        (a.estado === 'ok' ? '<span class="alst v">No. ' + esc(a.noCliente) + '</span>' : e[1] && a.estado !== 'viejo' ? '<span class="alst ' + e[2] + '">' + e[0] + ' ' + e[1] + '</span>' : '') +
+        '<button type="button" class="albr" data-alb="' + a.id + '" title="Borrar" aria-label="Borrar alta">' + SV('<path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/>', 17) + '</button></div>'; }).join('') + '</div>';
   }
   document.addEventListener('mouseover', e => { if (!live() || !e.target.closest) return; const t = e.target.closest('[data-al]'); hot = t ? t.dataset.al : (e.target.closest('.alta') ? '' : hot); });
   document.addEventListener('click', e => {
     if (!live() || !e.target.closest) return; const r = e.target.closest('[data-alr]'), x = e.target.closest('[data-alx]');
+    const bo = e.target.closest('[data-alb]');
+    if (bo) { e.stopPropagation(); if (!confirm('¿Borrar esta alta? Administración ya no la verá.')) return; bo.disabled = true; api('apiAltaBorrar', sess.token, bo.dataset.alb).then(() => { AV('alta'); toast('Alta borrada.'); mias(); }).catch(er => { bo.disabled = false; toast(er.message); }); return; }
     if (r) { e.stopPropagation(); girar(r.dataset.alr); return; } if (x) { e.stopPropagation(); S[x.dataset.alx] = x.dataset.alx === 'dom' ? [] : null; paint(x.dataset.alx); return; }
     const t = e.target.closest('[data-al]'); if (t && !e.target.closest('input')) t.querySelector('input').click();
   });

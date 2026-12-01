@@ -536,6 +536,7 @@
     apiRechBorrar: (t, id) => rpc('api_rech_borrar', { p_id: id }),
     /* Alta de cliente → Administración (sql/16) */
     apiAltaMias: () => rpc('api_alta_mias'),
+    apiAltaBorrar: (t, id) => rpc('api_alta_borrar', { p_id: id }),
     apiAltaRevLista: (t, est) => rpc('api_alta_rev_lista', { p_est: est || 'pend' }),
     apiAltaRev: (t, id, no, nota) => rpc('api_alta_rev', { p_id: id, p_no: no || '', p_nota: nota || '' }),
 
