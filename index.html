@@ -4479,6 +4479,7 @@ const HOME = (() => {
   }
   /* ===== Inicio nuevo: tarjetas con resumen, barra de abajo y panel Más ===== */
   let INI = null, INIu = '', INIt = 0, INIp = false;
+  const INId = () => (INI && sess && INIu === sess.u + '|' + sess.r) ? INI : {};
   const has = k => NV.some(t => t[0] === k);
   const N0 = v => v == null ? '–' : v;
   const pl = (n, a, b) => n + ' ' + (n === 1 ? a : b);
@@ -4491,7 +4492,9 @@ const HOME = (() => {
     if (!force && INIu === k && Date.now() - INIt < 45000) return;
     if (INIu !== k) INI = null;
     const antes = INI ? nBell() : -1;
-    INIp = true; try { INI = await api('apiInicio', sess.token); INIu = k; INIt = Date.now() } catch (e) { } INIp = false;
+    INIp = true; let r0 = null; try { r0 = await api('apiInicio', sess.token) } catch (e) { } INIp = false;
+    if (!sess || sess.u + '|' + sess.r !== k) { INIo = false; return ini(true) }
+    if (r0 && (!r0.yo || r0.yo === sess.r)) { INI = r0; INIu = k; INIt = Date.now() }
     const b = document.getElementById('h2'); if (b && tab === 'home') { b.innerHTML = body(); } const t = document.getElementById('hbar'); if (t) t.outerHTML = bar();
     badge(); if (antes >= 0 && nBell() > antes) ding();
     if (INIo) { INIo = false; ini(true); }
@@ -4514,7 +4517,7 @@ const HOME = (() => {
   setInterval(() => { try { if (sess && view === 'int' && !document.hidden) ini(true); } catch (e) {} }, 30000);
   document.addEventListener('visibilitychange', () => { try { if (!document.hidden && sess && view === 'int') ini(true); } catch (e) {} });
   function hero() {
-    const d = INI || {}, r = sess.r;
+    const d = INId(), r = sess.r;
     const H = (k, ic, t, s, bt, ok) => '<div class="h2h' + (ok ? ' ok' : '') + '"' + (k ? ' data-act="tab" data-v="' + k + '"' : '') + '><i>' + ic + '</i><div><b>' + t + '</b><small>' + s + '</small></div>' + (bt || '') + '</div>';
     if (!INI) return '';
     if (r === 'V') {
@@ -4531,7 +4534,7 @@ const HOME = (() => {
   }
   // [clave, ícono, título, número, texto, etiquetas, extra, solo compu, color]
   function cards() {
-    const d = INI || {}, r = sess.r, L = [], P = (n, t, c) => n ? [t, c] : null;
+    const d = INId(), r = sess.r, L = [], P = (n, t, c) => n ? [t, c] : null;
     const add = (k, ic, t, n, s, p, x, dk, col) => { if (has(k)) L.push({k, ic, t, n: INI ? N0(n) : '·', s, p: (p || []).filter(Boolean), x, dk, col}) };
     if (r === 'V') {
       const c = d.cli || {}, g = d.reg || {}, s = d.sol || {}, b = d.bit || {};
@@ -4540,7 +4543,7 @@ const HOME = (() => {
       add('sol', IC.doc2, 'Solicitudes', s.emi, 'por emitir', [P(s.apr, pl(s.apr, 'aprobada', 'aprobadas') + ' este mes', 'v'), P(s.pro, s.pro + ' en proceso', 'a')]);
       add('bit', IC.book, 'Bitácora', b.prox ? fD(b.prox) : '—', b.prox ? 'próxima entrega' : 'sin entregas', [P(b.aut, b.aut + ' por autorizar', 'a')]);
     } else if (r === 'G' || r === 'R') {
-      const t = d.dat || {}, b = d.bit || {}, a = d.asis || {}, ro = d.rol || [], s = d.sol || {}, ct = d.cont || {}, k = d.kpi || {};
+      const t = d.dat || {}, b = d.bit || {}, a = d.asis || {}, ro = Array.isArray(d.rol) ? d.rol : [], s = d.sol || {}, ct = d.cont || {}, k = d.kpi || {};
       if (r === 'G') add('datos', IC.doc2, 'DATOS', t.mes, 'clientes este mes', [P(t.sin, t.sin + ' sin seguimiento', 'r'), P(t.ven, pl(t.ven, 'vendido', 'vendidos'), 'v'), P(t.sub, t.sub + ' sin subir', 'a')]);
       else add('datos', IC.doc2, 'DATOS', t.hoy, 'clientes hoy', [P(t.hsin, t.hsin + ' sin seguimiento', 'r'), [N0(t.mes) + ' este mes', '']]);
       add('asesor', IC.users, 'Por asesor', d.nase, 'asesores', [['Ver y reasignar', '']], '', 1);
@@ -4584,7 +4587,7 @@ const HOME = (() => {
   }
   // Datos cortos para los accesos de "Más"
   function sub(k) {
-    const d = INI || {};
+    const d = INId();
     if (!INI) return '';
     if (k === 'mia') return d.asis ? 'Ya registrada' : '<em>Sin registrar</em>';
     if (k === 'rolv') return d.rol ? 'Comida ' + hr(d.rol) : 'Hoy no te toca';
@@ -4617,7 +4620,7 @@ const HOME = (() => {
   function barKeys() { return (BARS[sess.r] || []).filter(x => x[0] === '+' ? (x[1] === 'lnk' || has(x[1])) : has(x[0])) }
   function bar() {
     if (!sess) return '';
-    const d = INI || {}, bd = {rech: sess.r === 'L' ? d.rech : 0, sol: sess.r === 'F' ? (d.nue7 != null ? d.nue7 : d.nue) : d.sol && (d.sol.e7 != null ? d.sol.e7 : d.sol.emi)};
+    const d = INId(), bd = {rech: sess.r === 'L' ? d.rech : 0, sol: sess.r === 'F' ? (d.nue7 != null ? d.nue7 : d.nue) : d.sol && (d.sol.e7 != null ? d.sol.e7 : d.sol.emi)};
     const it = (k, n, ic, h) => '<button class="' + (tab === k ? 'on' : '') + '" ' + (h ? 'data-h="' + h + '"' : 'data-act="tab" data-v="' + k + '"') + '>' + ic + '<span>' + n + '</span>' + (bd[k] ? '<em>' + (bd[k] > 9 ? '9+' : bd[k]) + '</em>' : '') + '</button>';
     return '<nav class="hbar" id="hbar">' + it('home', 'Inicio', I.home) + barKeys().map(x => x[0] === '+' ? (x[1] === 'lnk' ? '<button class="rg" data-h="lnk" aria-label="Copiar mi link">' + SV('<path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5L9.8 5.2"/><path d="M11.5 8.5a3.5 3.5 0 0 0-5 0L4 11a3.5 3.5 0 0 0 5 5l1.2-1.2"/>', 24) + '</button>' :
       '<button class="rg" data-act="tab" data-v="' + x[1] + '" aria-label="' + esc(nom(x[1])) + '">' + SV('<path d="M10 4v12M4 10h12"/>', 26) + '</button>') : it(x[0], x[1], ICN[x[0]] || (MODS().find(m => m[0] === x[0]) || [])[2] || IC.doc)).join('') +
