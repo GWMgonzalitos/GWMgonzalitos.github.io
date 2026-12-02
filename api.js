@@ -372,6 +372,13 @@
     apiFactNoFactura: (t, folio, nf, qid) => rpc('api_fact_no_factura', { p_folio: String(folio), nf: String(nf || ''), p_qid: qid == null ? null : String(qid) }),
     apiFactPlacasGuardar: (t, folio, nf, p) => rpc('api_fact_placas_guardar', { p_folio: String(folio), nf: String(nf || ''), pl: p || {} }),
     apiFactBorrar: (t, folio) => rpc('api_fact_borrar', { p_folio: String(folio) }),
+    /* ---------- trámite de placas → Financiamiento ---------- */
+    apiPlacasFirma: () => rpc('api_placas_firma'),
+    apiPlacasFirmaSet: (t, n) => rpc('api_placas_firma_set', { p_nombre: String(n || '') }),
+    apiPtrEnviar: (t, folio, d) => rpc('api_ptr_enviar', { p_folio: String(folio), d: d || {} }),
+    apiPtrLista: (t, est) => rpc('api_ptr_lista', { p_est: String(est || '') }),
+    apiPtrMarcar: (t, id, est, nota) => rpc('api_ptr_marcar', { p_id: String(id), p_est: String(est || ''), p_nota: String(nota || '') }),
+    async apiPtrFactura(t, folio) { const f = await bajarF(await rpc('api_ptr_fac', { p_folio: String(folio) })); return { mime: f.mime, b64: f.b64, name: f.name }; },
     apiFactMapa: (t, mp) => rpc('api_fact_mapa', { mp: mp || {} }),
     apiFactAsesores: (t, l) => rpc('api_fact_asesores', { lista: l || [] }),
     async apiFactPlantilla(t, clave) {
