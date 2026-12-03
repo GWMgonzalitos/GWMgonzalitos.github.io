@@ -3955,6 +3955,7 @@ const RECARGA = (() => {
   });
   return {ic};
 })();
+function NOMB() { return sess ? (sess.a && sess.a !== '*' ? sess.a : sess.u) : ''; }
 function FIN() { return !!(sess && sess.r === 'F' && sess.a === '*'); }
 /* ===== Rechazos de leads: el asesor publica el link, Redes lo atiende ===== */
 const RECH = (() => {
@@ -4488,7 +4489,7 @@ const HOME = (() => {
       '<button class="dkn' + (tab === 'home' ? ' on' : '') + '" data-act="tab" data-v="home" title="Inicio"><span class="dki">' + I.home + '</span><b>Inicio</b></button>' +
       princ +
       (modsV().length ? '<h5>Módulos</h5>' : '') + modsV().map(x => dkI(x, okM(x[0]))).join('') + '</nav>' +
-      '<div class="dkf"><div class="dku"><span class="dka">' + esc(String(sess.a || sess.u || '?').replace(/^EQ\d+\s+/i, '').charAt(0).toUpperCase()) + '</span><span class="dkun"><b>' + esc(String(sess.a || sess.u).replace(/^EQ\d+\s+/i, '')) + '</b><small>' + esc(sess.u) + '</small></span>' +
+      '<div class="dkf"><div class="dku"><span class="dka">' + esc(String(NOMB() || '?').replace(/^EQ\d+\s+/i, '').charAt(0).toUpperCase()) + '</span><span class="dkun"><b>' + esc(String(NOMB()).replace(/^EQ\d+\s+/i, '')) + '</b><small>' + esc(FIN() ? 'Financiamiento' : sess.u) + '</small></span>' +
       (sess && (sess.r === 'G' || sess.owner || FIN()) ? '<button class="dkq" data-upd="1" title="Actualizar la app a todos" aria-label="Actualizar la app a todos">' + RECARGA.ic + '</button>' : '') + '<button class="dkq" data-act="go" data-v="form" title="Registro público" aria-label="Registro público">' + I.form + '</button><button class="dkq" data-act="logout" title="Salir" aria-label="Salir">' + I.out + '</button></div></div></aside>';
   }
   const hoy = () => { const d = new Date().toLocaleDateString('es-MX', {weekday: 'long', day: 'numeric', month: 'long'}); return d.charAt(0).toUpperCase() + d.slice(1) };
@@ -4660,7 +4661,7 @@ const HOME = (() => {
     const L = T1().concat(T2()).filter(x => !bk.includes(x[0]) && !used.includes(x[0]));
     const M = [];
     const q = x => '<button data-act="tab" data-v="' + x[0] + '"><i>' + x[2] + '</i>' + x[1] + '<small>' + sub(x[0]) + '</small></button>';
-    const nm = String(sess.a || sess.u || '').replace(/^EQ\d+\s+/i, '');
+    const nm = String(NOMB() || '').replace(/^EQ\d+\s+/i, '');
     return '<div class="h2sh"><div class="gr"></div>' + (L.length ? '<h4>Más</h4><div class="q">' + L.map(q).join('') + '</div>' : '') +
       (M.length ? '<h4>Módulos</h4><div class="q">' + M.map(x => okM(x[0]) ? '<button data-act="tab" data-v="' + x[0] + '"><i style="background:' + x[3] + ';color:#fff">' + x[2] + '</i>' + x[1] + '</button>' : '<button data-h="up" data-k="' + x[0] + '" class="off"><i>' + I.lock + '</i>' + x[1] + '</button>').join('') + '</div>' : '') +
       '<div class="u"><span class="av">' + esc(nm.charAt(0).toUpperCase()) + '</span><span><b>' + esc(nm) + '</b><small>' + esc(RL().charAt(0) + RL().slice(1).toLowerCase()) + ' · ' + esc(sess.u) + '</small></span>' + (sess && (sess.r === 'G' || sess.owner || FIN()) ? '<button class="" data-upd="1" title="Actualizar la app a todos" aria-label="Actualizar la app a todos">' + RECARGA.ic + '</button>' : '') + '<button data-act="go" data-v="form" title="Registro público" aria-label="Registro público">' + I.form + '</button><button class="out" data-act="logout" title="Salir" aria-label="Salir">' + I.out + '</button></div></div>';
