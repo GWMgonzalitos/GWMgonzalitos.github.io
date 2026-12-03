@@ -1701,7 +1701,8 @@ const EF=[
 const EOPT=['nombre2','apellido2','correo','etel'];
 const RFC_RE=/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/;
 const emMonths=()=>{const s=new Set((em||[]).map(x=>x.m).filter(Boolean));s.add(mkey(new Date()));return [...s].sort().reverse()};
-const emList=()=>{const q=emQ.toLowerCase();return (em||[]).filter(x=>(!emM||x.m===emM)&&(!q||(x.n+' '+x.rfc).toLowerCase().includes(q))).slice(0,80)};
+const emRec=x=>{const m=/^(\d+)\/(\d+)\/(\d+)/.exec(x.t||'');return !!m&&Date.now()-new Date(+m[3],m[2]-1,+m[1]).getTime()<30*864e5};
+const emList=()=>{const q=emQ.toLowerCase();return (em||[]).filter(x=>(emM==='pe'?(!x.sid&&emRec(x)):(!emM||x.m===emM))&&(!q||(x.n+' '+x.rfc).toLowerCase().includes(q))).slice(0,80)};
 function emTbl(){if(!em)return '<p class="sub" style="padding:12px">Cargando…</p>';
  const rows=emList().map(x=>{const otro=sess.r==='V'&&x.a&&x.a!==sess.a;
   return `<tr><td>${esc(x.n)}</td><td>${esc(x.rfc)}</td><td>${esc(x.t.slice(0,10))}</td><td>${otro?`<span class="bd" style="background:#e5e7eb;color:#374151">Asignada a ${esc(x.a)}</span>`:`${x.sid?'<span class="bd" style="background:#bbf7d0;color:#15803d">Con expediente</span> ':''}<button class="btn sm" data-ea="pick" data-i="${x.i}">${x.sid?'Volver a emitir':'Emitir'}</button>`}</td></tr>`}).join('');
@@ -1713,7 +1714,7 @@ function emEval(abre,scroll){let hecho=false;for(let n=1;n<=5;n++){const s=docum
 function emModal(){const m=$('#modal3');if(!emMode){m.innerHTML='';return}const sc=m.firstChild?m.firstChild.scrollTop:0;
  if(emMode==='list'){m.innerHTML=`<div class="ov"><div class="md"><div class="hd"><div><h1 style="font-size:22px">Emitir solicitud BBVA</h1><p class="sub">Clientes que contestaron el Forms (más recientes primero).</p></div><button type="button" class="ia" data-ea="close" title="Cerrar" aria-label="Cerrar">${IC.x}</button></div>
   <div style="margin-bottom:10px"><button class="btn sm" data-ea="new">+ Nueva solicitud</button></div>
-  <div class="flt"><input data-ea="q" placeholder="Buscar por nombre o RFC…" value="${esc(emQ)}"><select data-ea="m"><option value="">Todos los meses</option>${emMonths().map(k=>`<option value="${k}"${k===emM?' selected':''}>${mlab(k)}</option>`).join('')}</select></div>
+  <div class="flt"><input data-ea="q" placeholder="Buscar por nombre o RFC…" value="${esc(emQ)}"><select data-ea="m"><option value="pe"${emM==='pe'?' selected':''}>Por emitir · 30 días (${(em||[]).filter(x=>!x.sid&&emRec(x)).length})</option><option value=""${emM===''?' selected':''}>Todos los meses</option>${emMonths().map(k=>`<option value="${k}"${k===emM?' selected':''}>${mlab(k)}</option>`).join('')}</select></div>
   <div class="tw" id="emtbl">${emTbl()}</div></div></div>`;if(m.firstChild)m.firstChild.scrollTop=sc;return}
  const man=emI<0,row=(em||[]).find(x=>x.i===emI)||{},sid=!man&&row.sid,V=sess.r==='V';
  const fld=a=>`<label>${a[1]}${a[2]?`<select id="ef_${a[0]}" data-ev="1">${opts(a[2],emF[a[0]])}</select>`:`<input id="ef_${a[0]}" data-ev="1" value="${esc(emF[a[0]])}"${a[0]==='rfc'?' maxlength="13" style="text-transform:uppercase"':''}>`}</label>`;
@@ -1729,7 +1730,7 @@ function emModal(){const m=$('#modal3');if(!emMode){m.innerHTML='';return}const 
 document.addEventListener('click',e=>{const nx=e.target.closest('[data-enext]');if(nx)emAbrir(+nx.dataset.enext,true)});
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-ea]');if(!t||/INPUT|SELECT/.test(t.tagName))return;const a=t.dataset.ea;
  try{
- if(a==='open'){emMode='list';emQ='';emM=mkey(new Date());emModal();if(!SO.asesores.length)needSol();if(!em||Date.now()-emT>60000){const l=await api('apiEmitList',sess.token);em=l;emT=Date.now();if(emMode==='list')emModal()}}
+ if(a==='open'){emMode='list';emQ='';emM='pe';emModal();if(!SO.asesores.length)needSol();{const l=await api('apiEmitList',sess.token);em=l;emT=Date.now();if(emMode==='list')emModal()}}
  else if(a==='close'){emMode=null;emModal()}
  else if(a==='back'){emMode='list';emModal()}
  else if(a==='new'){emDirty=false;emI=-1;emF={};EF.forEach(s=>s[3].forEach(x=>{emF[x[0]]=''}));emMode='form';emModal();emPrep()}
@@ -4513,7 +4514,7 @@ const HOME = (() => {
   const pl = (n, a, b) => n + ' ' + (n === 1 ? a : b);
   const fD = s => { if (!s) return ''; const d = new Date(s + 'T12:00:00'), w = d.toLocaleDateString('es-MX', {weekday: 'short'}).replace('.', ''); return w.charAt(0).toUpperCase() + w.slice(1) + ' ' + d.getDate() };
   const hr = h => esc(String(h || '').replace(/ A /g, ' a '));
-  const lnkUrl = () => flUrl('', sess.a || sess.u);
+  const lnkUrl = () => sess.r === 'N' ? flUrl('', sess.a || sess.u) : flUrl(sess.a || sess.u);
   let INIo = false;
   async function ini(force) {
     if (!sess) return; if (INIp) { if (force) INIo = true; return; } const k = sess.u + '|' + sess.r;
