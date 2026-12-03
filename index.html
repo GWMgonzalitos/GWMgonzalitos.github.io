@@ -1701,7 +1701,7 @@ const EF=[
 const EOPT=['nombre2','apellido2','correo','etel'];
 const RFC_RE=/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/;
 const emMonths=()=>{const s=new Set((em||[]).map(x=>x.m).filter(Boolean));s.add(mkey(new Date()));return [...s].sort().reverse()};
-const emRec=x=>{const m=/^(\d+)\/(\d+)\/(\d+)/.exec(x.t||'');return !!m&&Date.now()-new Date(+m[3],m[2]-1,+m[1]).getTime()<30*864e5};
+const emRec=x=>x.m===mkey(new Date());
 const emList=()=>{const q=emQ.toLowerCase();return (em||[]).filter(x=>(emM==='pe'?(!x.sid&&emRec(x)):(!emM||x.m===emM))&&(!q||(x.n+' '+x.rfc).toLowerCase().includes(q))).slice(0,80)};
 function emTbl(){if(!em)return '<p class="sub" style="padding:12px">Cargando…</p>';
  const rows=emList().map(x=>{const otro=sess.r==='V'&&x.a&&x.a!==sess.a;
@@ -1714,7 +1714,7 @@ function emEval(abre,scroll){let hecho=false;for(let n=1;n<=5;n++){const s=docum
 function emModal(){const m=$('#modal3');if(!emMode){m.innerHTML='';return}const sc=m.firstChild?m.firstChild.scrollTop:0;
  if(emMode==='list'){m.innerHTML=`<div class="ov"><div class="md"><div class="hd"><div><h1 style="font-size:22px">Emitir solicitud BBVA</h1><p class="sub">Clientes que contestaron el Forms (más recientes primero).</p></div><button type="button" class="ia" data-ea="close" title="Cerrar" aria-label="Cerrar">${IC.x}</button></div>
   <div style="margin-bottom:10px"><button class="btn sm" data-ea="new">+ Nueva solicitud</button></div>
-  <div class="flt"><input data-ea="q" placeholder="Buscar por nombre o RFC…" value="${esc(emQ)}"><select data-ea="m"><option value="pe"${emM==='pe'?' selected':''}>Por emitir · 30 días (${(em||[]).filter(x=>!x.sid&&emRec(x)).length})</option><option value=""${emM===''?' selected':''}>Todos los meses</option>${emMonths().map(k=>`<option value="${k}"${k===emM?' selected':''}>${mlab(k)}</option>`).join('')}</select></div>
+  <div class="flt"><input data-ea="q" placeholder="Buscar por nombre o RFC…" value="${esc(emQ)}"><select data-ea="m"><option value="pe"${emM==='pe'?' selected':''}>Solo por emitir · este mes (${(em||[]).filter(x=>!x.sid&&emRec(x)).length})</option><option value=""${emM===''?' selected':''}>Todos los meses</option>${emMonths().map(k=>`<option value="${k}"${k===emM?' selected':''}>${mlab(k)}</option>`).join('')}</select></div>
   <div class="tw" id="emtbl">${emTbl()}</div></div></div>`;if(m.firstChild)m.firstChild.scrollTop=sc;return}
  const man=emI<0,row=(em||[]).find(x=>x.i===emI)||{},sid=!man&&row.sid,V=sess.r==='V';
  const fld=a=>`<label>${a[1]}${a[2]?`<select id="ef_${a[0]}" data-ev="1">${opts(a[2],emF[a[0]])}</select>`:`<input id="ef_${a[0]}" data-ev="1" value="${esc(emF[a[0]])}"${a[0]==='rfc'?' maxlength="13" style="text-transform:uppercase"':''}>`}</label>`;
@@ -1730,7 +1730,7 @@ function emModal(){const m=$('#modal3');if(!emMode){m.innerHTML='';return}const 
 document.addEventListener('click',e=>{const nx=e.target.closest('[data-enext]');if(nx)emAbrir(+nx.dataset.enext,true)});
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-ea]');if(!t||/INPUT|SELECT/.test(t.tagName))return;const a=t.dataset.ea;
  try{
- if(a==='open'){emMode='list';emQ='';emM='pe';emModal();if(!SO.asesores.length)needSol();{const l=await api('apiEmitList',sess.token);em=l;emT=Date.now();if(emMode==='list')emModal()}}
+ if(a==='open'){emMode='list';emQ='';emM=mkey(new Date());emModal();if(!SO.asesores.length)needSol();{const l=await api('apiEmitList',sess.token);em=l;emT=Date.now();if(emMode==='list')emModal()}}
  else if(a==='close'){emMode=null;emModal()}
  else if(a==='back'){emMode='list';emModal()}
  else if(a==='new'){emDirty=false;emI=-1;emF={};EF.forEach(s=>s[3].forEach(x=>{emF[x[0]]=''}));emMode='form';emModal();emPrep()}
@@ -4556,7 +4556,7 @@ const HOME = (() => {
       if (due) return '<div class="h2h" data-h="bell"><i>' + IC.phone + '</i><div><b>' + pl(due, 'seguimiento', 'seguimientos') + ' de Post-venta</b><small>Toca para ver a quién llamar hoy</small></div>' + bt + '</div>';
       return H(has('rolv') ? 'rolv' : '', IC.cal, d.rol ? 'Hoy atiendes piso' : 'Asistencia registrada', d.rol ? 'Tu horario de comida es de ' + hr(d.rol) : 'Hoy no estás en el rol de piso', bt, 1);
     }
-    if (r === 'F' && d.nue) return H('sol', IC.doc2, pl(d.nue, 'solicitud nueva', 'solicitudes nuevas'), 'Llegaron en los últimos 30 días y no se han emitido', '<button class="h2bt" data-act="tab" data-v="sol">Revisar</button>');
+    if (r === 'F' && d.nue) return H('sol', IC.doc2, pl(d.nue, 'solicitud nueva', 'solicitudes nuevas'), 'Llegaron este mes y no se han emitido', '<button class="h2bt" data-act="tab" data-v="sol">Revisar</button>');
     if (r === 'N') return '<div class="h2h" data-h="lnk"><i>' + IC.users + '</i><div><b>Tu link de solicitud</b><small>Compártelo con tus clientes · las solicitudes llegan a tu nombre</small></div><button class="h2bt" data-h="lnk">Copiar link</button></div>';
     if (r === 'P' && d.sig) return H('bit', IC.book, 'Siguiente entrega: ' + fD(d.sig.ent), esc(d.sig.unidad) + ' · ' + esc(d.sig.cliente) + ' · asesor ' + esc(d.sig.asesor));
     if (r === 'L' && d.dh && !d.dh.n && has('kdia')) return H('kdia', IC.mega, 'Captura de hoy pendiente', 'Registra los leads, citas y visitas del día', '<button class="h2bt" data-act="tab" data-v="kdia">Capturar</button>');
@@ -4587,7 +4587,7 @@ const HOME = (() => {
         , '', r === 'G');
     } else if (r === 'F') {
       const s = d.sol || {}, ct = d.cont || {}, k = d.kpi || {};
-      add('sol', IC.doc2, 'Solicitudes', s.pro, 'en proceso', [P(s.apr, pl(s.apr, 'aprobada', 'aprobadas') + ' este mes', 'v'), P(s.rec, pl(s.rec, 'rechazo', 'rechazos'), '')]);
+      add('sol', IC.doc2, 'Solicitudes', s.pro, 'en proceso este mes', [P(s.apr, pl(s.apr, 'aprobada', 'aprobadas') + ' este mes', 'v'), P(s.rec, pl(s.rec, 'rechazo', 'rechazos'), '')]);
       add('cont', IC.goal, 'Contratos', ct.fir, ct.meta ? 'de ' + ct.meta + ' firmados' : 'firmados', [P(ct.por, ct.por + ' por firmar', 'a')], ct.meta ? '<div class="h2bar"><div style="width:' + Math.min(100, Math.round((ct.fir || 0) / ct.meta * 100)) + '%"></div></div>' : '');
       if (FIN()) add('ptr', IC.plate, 'Trámites de placas', d.ptr, 'por revisar', [P(d.ptr, 'INE, factura, trámite y licencia', 'a')]);
       add('kpi', IC.mega, "KPI's", k.ven, 'ventas de la agencia', [P(k.sol, k.sol + ' solicitudes', '')]);
@@ -5143,11 +5143,11 @@ const BIT = (() => {
   function abrirForm(x) {
     edit = x || null; const f = el.querySelector('#bit-form'); f.innerHTML = formHTML(x); f.classList.add('on'); abierto = true;
     const i = f.querySelector('[data-bf="unidad"]'); if (i && !x) i.focus();
-    /* Quien tiene Facturador elige una de sus facturas pagadas y la solicitud se llena sola; los demás escriben a mano. */
+    /* Quien tiene Facturador elige una de sus facturas (pagada o no) y la solicitud se llena sola; los demás escriben a mano. */
     if (!x && sess) api('apiBitFacturas', sess.token).then(l => {
       if (!l || !l.length || !abierto || !f.querySelector('.bfg') || f.querySelector('[data-bfac]')) return;
       const g = f.querySelector('.bfg'), lab = document.createElement('label'); lab.className = 'bfw';
-      lab.innerHTML = 'Llenar con una factura pagada<select data-bfac><option value="">Escribir a mano…</option>' + l.map((r, k) => '<option value="' + k + '">' + esc(r.cliente + ' · ' + [r.unidad, r.version].filter(Boolean).join(' ') + (r.serie ? ' · ' + r.serie : '')) + '</option>').join('') + '</select>';
+      lab.innerHTML = 'Llenar con una factura<select data-bfac><option value="">Escribir a mano…</option>' + l.map((r, k) => '<option value="' + k + '">' + esc(r.cliente + ' · ' + [r.unidad, r.version].filter(Boolean).join(' ') + (r.serie ? ' · ' + r.serie : '') + (r.saldo > 0 ? ' · saldo $' + Math.round(Number(r.saldo) / 100).toLocaleString('es-MX') : '')) + '</option>').join('') + '</select>';
       g.insertBefore(lab, g.firstChild);
       lab.querySelector('select').onchange = e => {
         const r = l[+e.target.value], put = (k, v) => { const i = f.querySelector('[data-bf="' + k + '"]'); if (i) i.value = v || ''; };
