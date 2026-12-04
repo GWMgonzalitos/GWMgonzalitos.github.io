@@ -5143,11 +5143,11 @@ const BIT = (() => {
   function abrirForm(x) {
     edit = x || null; const f = el.querySelector('#bit-form'); f.innerHTML = formHTML(x); f.classList.add('on'); abierto = true;
     const i = f.querySelector('[data-bf="unidad"]'); if (i && !x) i.focus();
-    /* Quien tiene Facturador elige una de sus facturas (pagada o no) y la solicitud se llena sola; los demás escriben a mano. */
+    /* Quien tiene Facturador elige una de sus facturas pagadas y la solicitud se llena sola; los demás escriben a mano. */
     if (!x && sess) api('apiBitFacturas', sess.token).then(l => {
       if (!l || !l.length || !abierto || !f.querySelector('.bfg') || f.querySelector('[data-bfac]')) return;
       const g = f.querySelector('.bfg'), lab = document.createElement('label'); lab.className = 'bfw';
-      lab.innerHTML = 'Llenar con una factura<select data-bfac><option value="">Escribir a mano…</option>' + l.map((r, k) => '<option value="' + k + '">' + esc(r.cliente + ' · ' + [r.unidad, r.version].filter(Boolean).join(' ') + (r.serie ? ' · ' + r.serie : '') + (r.saldo > 0 ? ' · saldo $' + Math.round(Number(r.saldo) / 100).toLocaleString('es-MX') : '')) + '</option>').join('') + '</select>';
+      lab.innerHTML = 'Llenar con una factura pagada<select data-bfac><option value="">Escribir a mano…</option>' + l.map((r, k) => '<option value="' + k + '">' + esc(r.cliente + ' · ' + [r.unidad, r.version].filter(Boolean).join(' ') + (r.serie ? ' · ' + r.serie : '')) + '</option>').join('') + '</select>';
       g.insertBefore(lab, g.firstChild);
       lab.querySelector('select').onchange = e => {
         const r = l[+e.target.value], put = (k, v) => { const i = f.querySelector('[data-bf="' + k + '"]'); if (i) i.value = v || ''; };
