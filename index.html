@@ -1417,13 +1417,13 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sess&&vie
 function nomCorr(r){return (r.coms||[]).some(c=>c.u==='sistema'&&String(c.t).indexOf('Nombre corregido por el asesor')===0)}
 function renderModal(){const m=$('#modal');const r=regs.find(x=>x.id===ui.open);if(!r){m.innerHTML='';renderModal.last=null;return}
  const keep=renderModal.last===r.id?snapModal(m):null;renderModal.last=r.id;
- const G=sess.r==='G',Rr=sess.r==='R',T=G||sess.r==='V',own=sess.r==='V'&&r.medio===PERSONAL,nomOk=sess.r==='V'&&!own&&!nomCorr(r),can=k=>G||(nomOk&&k==='nombre')||(own&&['nombre','telefono','correo','unidad','toma','medio','qid'].includes(k))||(Rr&&(k==='qid'||(k==='asesor'&&!r.asesorCambiado)));
+ const G=sess.r==='G',Rr=sess.r==='R',rUs=k=>(r.recEd||[]).includes(k),T=G||sess.r==='V'||(Rr&&!rUs('temp')),own=sess.r==='V'&&r.medio===PERSONAL,nomOk=sess.r==='V'&&!own&&!nomCorr(r),can=k=>G||(nomOk&&k==='nombre')||(own&&['nombre','telefono','correo','unidad','toma','medio','qid'].includes(k))||(Rr&&(k==='qid'||(k==='asesor'?!r.asesorCambiado:['nombre','telefono','correo','unidad','toma','medio','ts'].includes(k)&&!rUs(k))));
  const f=(l,k)=>can(k)?`<label>${l}<input data-k="${k}" value="${esc(r[k])}"></label>`:`<div class="ro"><b>${l}</b>${esc(r[k])||'—'}</div>`;
  const s=(l,k,list)=>can(k)?`<label>${l}<select data-k="${k}">${opts(list,r[k])}</select></label>`:`<div class="ro"><b>${l}</b>${esc(r[k])||'—'}</div>`;
  const coms=(r.coms||[]).slice().reverse().map(c=>`<div class="com"><small>${fFecha(c.f)} ${fHora(c.f)} · ${esc(c.u)}</small>${esc(c.t).replace(/\n/g,'<br>')}</div>`).join('')||'<p class="sub">Aún no hay comentarios.</p>';
  m.innerHTML=`<div class="ov"><div class="md"><div class="hd"><div><h1>${esc(r.nombre)}</h1><p class="sub">${fFecha(r.ts)} · ${fMes(r.ts)} · ${fHora(r.ts,1)}</p></div><button class="clx" data-act="close" title="Cerrar" aria-label="Cerrar">${IC.x}</button></div>${CL.bar(r)}
- <div class="g2" style="gap:10px 24px">${f('Nombre','nombre')}${f('Teléfono','telefono')}${f('Correo','correo')}${s('Unidad','unidad',cfg.unidades)}${s('Asesor','asesor',cfg.asesores)}${s('Auto a cuenta','toma',['NO','SI'])}${s('Medio','medio',(G||own)?cfg.medios.filter(x=>x!==PERSONAL).concat([PERSONAL]):cfg.medios)}${f('QID','qid')}${G?`<label>Fecha y hora de registro<input type="datetime-local" data-k="ts" value="${esc(localDT(r.ts))}"></label>`:''}</div>
- ${sess.r==='V'&&!own?`<p class="sub" style="margin-top:8px">${nomCorr(r)?'El nombre ya se corrigió una vez. Si hay otro error, pídele al gerente que lo cambie.':'Si el nombre está mal, puedes corregirlo UNA sola vez.'}</p>`:''}${Rr?`<p class="sub" style="margin-top:8px">${r.asesorCambiado?'El asesor ya se corrigió una vez (original: '+esc(r.asesorOrig)+').':'Puedes corregir el asesor UNA sola vez.'}</p>`:''}
+ <div class="g2" style="gap:10px 24px">${f('Nombre','nombre')}${f('Teléfono','telefono')}${f('Correo','correo')}${s('Unidad','unidad',cfg.unidades)}${s('Asesor','asesor',cfg.asesores)}${s('Auto a cuenta','toma',['NO','SI'])}${s('Medio','medio',(G||own)?cfg.medios.filter(x=>x!==PERSONAL).concat([PERSONAL]):cfg.medios)}${f('QID','qid')}${(G||(Rr&&!rUs('ts')))?`<label>Fecha y hora de registro<input type="datetime-local" data-k="ts" value="${esc(localDT(r.ts))}"></label>`:''}</div>
+ ${sess.r==='V'&&!own?`<p class="sub" style="margin-top:8px">${nomCorr(r)?'El nombre ya se corrigió una vez. Si hay otro error, pídele al gerente que lo cambie.':'Si el nombre está mal, puedes corregirlo UNA sola vez.'}</p>`:''}${Rr?`<p class="sub" style="margin-top:8px">Cada dato lo puedes corregir UNA sola vez (el QID, libre).${r.asesorCambiado?' El asesor ya se corrigió (original: '+esc(r.asesorOrig)+').':''}${(r.recEd||[]).length?' Ya corregiste: '+r.recEd.map(k=>({nombre:'nombre',telefono:'teléfono',correo:'correo',unidad:'unidad',toma:'auto a cuenta',medio:'medio',temp:'temperatura',ts:'fecha'})[k]||k).join(', ')+'.':''}</p>`:''}
  ${own?'<p class="sub" style="margin-top:8px">🔒 Cliente de redes personales: solo tú lo ves y no cuenta para los KPIs.</p>':''}<div style="margin-top:12px"><div class="ro"><b>Temperatura</b></div><div class="tps">${T?TEMPS.map(x=>{const c=TS[x];return `<button class="bd${r.temp===x?' on':''}" style="background:${c[0]};color:${c[1]}" data-act="temp" data-v="${x}">${c[2]} ${x}</button>`}).join(''):badge(r.temp)}</div></div>
  ${(G||Rr||own||nomOk)?`<div class="row"><button class="btn sm" data-act="save">Guardar cambios</button>${(G||own)?`<button class="btn sm red" data-act="del">${ui.del?'¿Seguro? Confirmar borrado':'Borrar registro'}</button>`:''}</div>`:''}
  <h3 style="margin:22px 0 4px">Comentarios</h3>${sess.r==='F'?'':'<textarea id="ct" rows="3" placeholder="Escribe un comentario de seguimiento…"></textarea><div class="row" style="justify-content:flex-start"><button class="btn sm" data-act="com">Agregar comentario</button></div>'}${coms}</div></div>`;if(keep)restoreModal(m,keep)}
@@ -1500,10 +1500,10 @@ document.addEventListener('click',async e=>{document.querySelectorAll('.ddm.on')
  else if(a==='loadall'){loadAll=true;toast('Cargando meses anteriores…');await loadBundle(true)}
  else if(a==='open'){ui.open=t.dataset.id;ui.del=false;renderModal()}
  else if(a==='close'){ui.open=null;$('#modal').innerHTML=''}
- else if(a==='temp')saveRec(id,{temp:v});
+ else if(a==='temp'){if(sess.r==='R'&&!(await ask('Recepción solo puede cambiar la temperatura UNA vez. ¿Confirmas?','Sí, cambiar')))return;saveRec(id,{temp:v})}
  else if(a==='save'){const f={},r=regs.find(x=>x.id===id);document.querySelectorAll('#modal [data-k]').forEach(i=>{const k=i.dataset.k,val=i.value.trim();if(k==='ts'){if(val&&val!==localDT(r.ts)){const d=new Date(val);if(!isNaN(d.getTime()))f.ts=d.toISOString()}return}if(val!==String(r[k]))f[k]=val});
   if(f.telefono!==undefined)f.telefono=f.telefono.replace(/\D/g,'');if(f.nombre==='')return toast('El nombre es obligatorio.');if(!Object.keys(f).length)return toast('Sin cambios.');
-  if(f.asesor&&sess.r==='R'&&!(await ask('El asesor solo se puede cambiar UNA vez. ¿Confirmas el cambio?','Sí, cambiar')))return;
+  if(sess.r==='R'&&Object.keys(f).some(k=>k!=='qid')&&!(await ask('Recepción solo puede cambiar cada dato UNA vez. ¿Confirmas el cambio?','Sí, cambiar')))return;
   if(f.nombre&&sess.r==='V'&&!(await ask('El nombre solo se puede corregir UNA vez. ¿Confirmas el cambio?','Sí, corregir')))return;
   await saveRec(id,f)}
  else if(a==='del'){if(!ui.del){ui.del=true;renderModal()}else{try{await api('apiDeleteRecord',sess.token,id);regs=regs.filter(r=>r.id!==id);ui.open=null;$('#modal').innerHTML='';renderData();toast('Registro borrado.')}catch(x){toast('No se pudo borrar: '+x.message)}}}
@@ -4570,7 +4570,7 @@ const HOME = (() => {
       const c = d.cli || {}, g = d.reg || {}, s = d.sol || {}, b = d.bit || {};
       add('asesor', IC.users, 'Clientes de piso', c.mes, 'este mes', [P(c.sin, c.sin + ' sin seguimiento', 'r'), P(c.cal, pl(c.cal, 'caliente', 'calientes'), 'a'), P(c.ven, pl(c.ven, 'vendido', 'vendidos'), 'v')]);
       add('reg', IC.doc, 'Registro', g.hoy, pl(g.hoy || 0, 'registrado hoy', 'registrados hoy').replace(/^\d+ /, ''), [[N0(g.sem) + ' esta semana', '']]);
-      add('sol', IC.doc2, 'Solicitudes', s.emi, 'por emitir', [P(s.apr, pl(s.apr, 'aprobada', 'aprobadas') + ' este mes', 'v'), P(s.pro, s.pro + ' en proceso', 'a')]);
+      add('sol', IC.doc2, 'Solicitudes', s.mes || 0, (s.mes === 1 ? 'emitida' : 'emitidas') + ' este mes', [P(s.emi, s.emi + ' por emitir', 'r'), P(s.apr, pl(s.apr, 'aprobada', 'aprobadas'), 'v'), P(s.pro, s.pro + ' en proceso', 'a')]);
       add('bit', IC.book, 'Bitácora', b.prox ? fD(b.prox) : '—', b.prox ? 'próxima entrega' : 'sin entregas', [P(b.aut, b.aut + ' por autorizar', 'a')]);
     } else if (r === 'G' || r === 'R') {
       const t = d.dat || {}, b = d.bit || {}, a = d.asis || {}, ro = Array.isArray(d.rol) ? d.rol : [], s = d.sol || {}, ct = d.cont || {}, k = d.kpi || {};
@@ -4578,7 +4578,7 @@ const HOME = (() => {
       else add('datos', IC.doc2, 'DATOS', t.hoy, 'clientes hoy', [P(t.hsin, t.hsin + ' sin seguimiento', 'r'), [N0(t.mes) + ' este mes', '']]);
       add('asesor', IC.users, 'Por asesor', d.nase, 'asesores', [['Ver y reasignar', '']], '', 1);
       if (r === 'G') add('altasr', IC.alta, 'Altas de clientes', d.altp, 'por revisar', [P(d.altp, 'Esperan No. de cliente', 'a')], '', 1);
-      add('sol', IC.doc2, 'Solicitudes', s.emi, 'por emitir', [P(s.apr, pl(s.apr, 'aprobada', 'aprobadas') + ' este mes', 'v')]);
+      add('sol', IC.doc2, 'Solicitudes', s.mes || 0, (s.mes === 1 ? 'emitida' : 'emitidas') + ' este mes', [P(s.emi, s.emi + ' por emitir', 'r'), P(s.apr, pl(s.apr, 'aprobada', 'aprobadas'), 'v')]);
       add('cont', IC.goal, 'Contratos', ct.fir, ct.meta ? 'de ' + ct.meta + ' firmados' : 'firmados', [P(ct.por, ct.por + ' por firmar', 'a')], ct.meta ? '<div class="h2bar"><div style="width:' + Math.min(100, Math.round((ct.fir || 0) / ct.meta * 100)) + '%"></div></div>' : '');
       add('kpi', IC.mega, "KPI's", k.ven, k.obj ? 'ventas · objetivo ' + k.obj : 'ventas del mes', [P(k.obj, Math.round((k.ven || 0) / (k.obj || 1) * 100) + '% del objetivo', 'a'), P(k.sol, k.sol + ' solicitudes', '')]);
       add('bit', IC.book, 'Bitácora', r === 'R' ? b.hoy : b.aut, r === 'R' ? 'entregas hoy' : 'por autorizar', [r === 'R' ? P(b.aut, b.aut + ' por autorizar', 'a') : P(b.hoy, pl(b.hoy, 'entrega hoy', 'entregas hoy'), '')]);
@@ -5143,11 +5143,11 @@ const BIT = (() => {
   function abrirForm(x) {
     edit = x || null; const f = el.querySelector('#bit-form'); f.innerHTML = formHTML(x); f.classList.add('on'); abierto = true;
     const i = f.querySelector('[data-bf="unidad"]'); if (i && !x) i.focus();
-    /* Quien tiene Facturador elige una de sus facturas pagadas y la solicitud se llena sola; los demás escriben a mano. */
+    /* Quien tiene Facturador elige una de sus facturas (pagada o no) y la solicitud se llena sola; los demás escriben a mano. */
     if (!x && sess) api('apiBitFacturas', sess.token).then(l => {
       if (!l || !l.length || !abierto || !f.querySelector('.bfg') || f.querySelector('[data-bfac]')) return;
       const g = f.querySelector('.bfg'), lab = document.createElement('label'); lab.className = 'bfw';
-      lab.innerHTML = 'Llenar con una factura pagada<select data-bfac><option value="">Escribir a mano…</option>' + l.map((r, k) => '<option value="' + k + '">' + esc(r.cliente + ' · ' + [r.unidad, r.version].filter(Boolean).join(' ') + (r.serie ? ' · ' + r.serie : '')) + '</option>').join('') + '</select>';
+      lab.innerHTML = 'Llenar con una factura<select data-bfac><option value="">Escribir a mano…</option>' + l.map((r, k) => '<option value="' + k + '">' + esc(r.cliente + ' · ' + [r.unidad, r.version].filter(Boolean).join(' ') + (r.serie ? ' · ' + r.serie : '') + (r.saldo > 0 ? ' · saldo $' + Math.round(Number(r.saldo) / 100).toLocaleString('es-MX') : '')) + '</option>').join('') + '</select>';
       g.insertBefore(lab, g.firstChild);
       lab.querySelector('select').onchange = e => {
         const r = l[+e.target.value], put = (k, v) => { const i = f.querySelector('[data-bf="' + k + '"]'); if (i) i.value = v || ''; };
