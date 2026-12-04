@@ -272,7 +272,8 @@ main.hr{display:flex;align-items:center;justify-content:center;padding:32px 40px
 .pltm{background:#fff;border-radius:8px;margin-top:10px;padding:6px 12px;display:flex;justify-content:space-between;align-items:center}.pltm span{font-weight:600}.plk{font-size:26px;font-variant-numeric:tabular-nums;font-weight:500}
 .plerr{color:#fecaca;font-size:12.5px;margin-top:6px;text-align:center}.plerr:empty{display:none}
 .plx{position:absolute;right:20px;top:18px;background:#ffffff22;border:0;color:#fff;border-radius:8px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.plx:hover{background:#ffffff44}
-.dtb td.fv{background:#4ade80!important}.dtb .plfol{width:110px}
+.dtb td.fv{background:#4ade80!important}.dtb .pled td{background:#f8fafc}.pledg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;padding:6px 0}.pledg label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#475569}.pledg input,.pledg select{padding:8px 10px;border:1px solid #e2e8f0;border-radius:10px;font:inherit;font-size:13px;background:#fff}.pltm{display:flex;align-items:center;gap:6px;font-weight:400}.pltm input{width:64px}.pleda{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.pleda small{color:#b45309}.plok{font-size:12px;color:#94a3b8;margin-right:6px}td.acts{white-space:nowrap}
+.plfol{width:110px}
 #app>.tabs{border-bottom-color:#ffffff33}#app>.tabs>button{color:#94a3b8}#app>.tabs>button:hover{color:#fff}#app>.tabs>button.on{color:#fff;border-bottom-color:#fff}
 
 .bhd{display:flex;gap:10px;align-items:flex-end}.bdl{margin:0;min-width:150px}.bmas{width:46px;height:46px;border-radius:12px;border:none;background:var(--navy);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px #0003}
@@ -3357,6 +3358,21 @@ const PL = (() => {
       const L = i => el.querySelector(i).value.split('\n').map(s => s.trim()).filter(Boolean);
       try { await api('apiPlacasCfg', sess.token, { placas: L('#pl-cp'), unidades: L('#pl-cu') }); toast('Placas y unidades guardadas.'); await cargar(true); } catch (e) { toast(e.message); }
     } else if (a === 'pend') { hf.pend = !hf.pend; pintaHist(); }
+    else if (a === 'edit') { hf.ed = hf.ed === t.dataset.id ? '' : t.dataset.id; pintaHist(); }
+    else if (a === 'edx') { hf.ed = ''; pintaHist(); }
+    else if (a === 'edsave') {
+      const x = hist.find(r => r.id === t.dataset.id), row = t.closest('.pled'); if (!x || !row) return; const g = k => row.querySelector('[data-e="' + k + '"]').value.trim();
+      const d = {}, ts = g('ts'), seg = (parseInt(g('hh'), 10) || 0) * 3600 + (parseInt(g('mm'), 10) || 0) * 60;
+      if (ts && ts !== localDT(x.ts)) { const dt = new Date(ts); if (isNaN(dt.getTime())) return toast('Fecha no válida.'); d.ts = dt.toISOString(); }
+      if (Math.abs(seg - (x.seg || 0)) >= 60) d.seg = seg;
+      ['placa', 'unidad', 'version', 'motivo'].forEach(k => { if (g(k) !== x[k]) d[k] = g(k); });
+      if (g('asesor').toUpperCase() !== x.asesor) d.asesor = g('asesor');
+      if (!Object.keys(d).length) return toast('Sin cambios.');
+      if (!esG() && !(await ask('Recepción solo puede modificar este registro UNA vez. ¿Guardar los cambios?', 'Sí, guardar'))) return;
+      t.disabled = true;
+      try { const n = await api('apiPlacasEditar', sess.token, x.id, d); Object.assign(x, n); hf.ed = ''; hist.sort((p, q) => q.ts < p.ts ? -1 : 1); pintaHist(); toast('Registro modificado.'); }
+      catch (e) { t.disabled = false; toast(e.message); }
+    }
     else if (a === 'del') {
       if (!(await ask('¿Borrar este registro del historial de placas?', 'Sí, borrar'))) return;
       try { await api('apiPlacasBorrar', sess.token, t.dataset.id); hist = hist.filter(x => x.id !== t.dataset.id); pintaHist(); } catch (e) { toast(e.message); }
@@ -3383,6 +3399,20 @@ const PL = (() => {
     b.innerHTML = '<div class="flt"><select data-h="mes"><option value="">Todos los meses</option>' + meses.map(k => '<option value="' + k + '"' + (hf.mes === k ? ' selected' : '') + '>' + mlab(k) + '</option>').join('') + '</select><select data-h="placa"><option value="">Todas las placas</option>' + pls.map(x => '<option' + (hf.placa === x ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select><select data-h="mot"><option value="">Todos los motivos</option>' + S.motivos.map(x => '<option' + (hf.mot === x ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select><div class="dfw"><input type="date" data-h="dia" value="' + esc(hf.dia) + '"><span class="dfi">' + IC.cal + '</span></div><input data-h="q" placeholder="Buscar asesor, unidad, folio…" value="' + esc(hf.q) + '"></div><div id="cnt"></div><div class="tw" id="pl-tbl"></div>';
     pintaHist();
   }
+  function edRow(x) {
+    const L = (k, d) => (S && S[k] && S[k].length ? (k === 'placas' ? S[k].map(p => p.p) : S[k]) : d), op = (l, v) => [...new Set([v].concat(l))].filter(Boolean).map(o => '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>').join('');
+    const hh = Math.floor((x.seg || 0) / 3600), mm = Math.round(((x.seg || 0) % 3600) / 60);
+    return '<tr class="pled"><td colspan="9"><div class="pledg">' +
+      '<label>Fecha y hora<input type="datetime-local" data-e="ts" value="' + localDT(x.ts) + '"></label>' +
+      '<label>Tiempo<span class="pltm"><input type="number" min="0" max="72" data-e="hh" value="' + hh + '"> h <input type="number" min="0" max="59" data-e="mm" value="' + mm + '"> min</span></label>' +
+      '<label>Placa<select data-e="placa">' + op(L('placas', []), x.placa) + '</select></label>' +
+      '<label>Unidad<select data-e="unidad">' + op(L('unidades', []), x.unidad) + '</select></label>' +
+      '<label>Versión<select data-e="version">' + op(L('versiones', []), x.version) + '</select></label>' +
+      '<label>Asesor<input data-e="asesor" list="pl-ases" value="' + esc(x.asesor) + '" autocomplete="off"></label>' +
+      '<label>Motivo<select data-e="motivo">' + op(L('motivos', []), x.motivo) + '</select></label></div>' +
+      '<div class="pleda"><button type="button" class="btn sm" data-pl="edsave" data-id="' + esc(x.id) + '">Guardar</button><button type="button" class="btn sm gr" data-pl="edx">Cancelar</button>' +
+      (esG() ? '' : '<small>Recepción solo puede modificar este registro UNA vez.</small>') + '</div></td></tr>';
+  }
   function pintaHist() {
     const t = el.querySelector('#pl-tbl'); if (!t || !hist) return;
     const q = hf.q.toLowerCase(), pm = x => x.motivo === 'PRUEBA DE MANEJO';
@@ -3392,11 +3422,12 @@ const PL = (() => {
     const can = staff(), G = esG();
     const rows = l.map(x => '<tr class="r" data-id="' + esc(x.id) + '">' + (can ? '<td class="sb' + (x.subido ? ' on' : '') + '" data-l="SUBIDO">' + (pm(x) ? '<input type="checkbox" class="plsub" data-id="' + esc(x.id) + '"' + (x.subido ? ' checked' : '') + ' title="Ya se dio de alta en el sistema externo">' : '') + '</td>' : '')
       + '<td data-l="FECHA" class="' + (x.subido && pm(x) ? 'fv' : '') + '"><span class="dt">' + fFecha(x.ts) + '</span><small class="hm">' + fHora(x.ts) + '</small></td><td data-l="TIEMPO">' + dur(x.seg) + '</td><td data-l="PLACA"><b>' + esc(x.placa) + '</b></td><td data-l="UNIDAD">' + esc(x.unidad) + '<small class="hm">' + esc(x.version) + '</small></td><td data-l="ASESOR">' + esc(x.asesor) + '</td><td data-l="MOTIVO">' + esc(x.motivo) + '</td>'
-      + '<td data-l="FOLIO">' + (can && pm(x) ? '<input class="plfol qid" data-id="' + esc(x.id) + '" value="' + esc(x.folio || '') + '" placeholder="Folio" autocomplete="off">' : esc(x.folio || '')) + '</td>' + (G ? '<td class="acts"><button type="button" class="ia" data-pl="del" data-id="' + esc(x.id) + '" title="Borrar este registro" aria-label="Borrar este registro">' + IC.trash + '</button></td>' : '') + '</tr>').join('');
-    t.innerHTML = '<table class="dtb"><thead><tr>' + (can ? '<th class="sb" title="Ya se dio de alta en el sistema externo">✔</th>' : '') + '<th>FECHA</th><th>TIEMPO</th><th>PLACA</th><th>UNIDAD</th><th>ASESOR</th><th>MOTIVO</th><th>FOLIO</th>' + (G ? '<th></th>' : '') + '</tr></thead><tbody>' + (rows || '<tr><td colspan="9" style="color:var(--mut)">Sin registros.</td></tr>') + '</tbody></table>';
+      + '<td data-l="FOLIO">' + (can && pm(x) ? '<input class="plfol qid" data-id="' + esc(x.id) + '" value="' + esc(x.folio || '') + '" placeholder="Folio" autocomplete="off">' : esc(x.folio || '')) + '</td>' + (can ? '<td class="acts">' + (G || !x.recEd ? '<button type="button" class="ia" data-pl="edit" data-id="' + esc(x.id) + '" title="' + (G ? 'Modificar' : 'Modificar (solo una vez)') + '" aria-label="Modificar">' + SV('<path d="M4 14.5V16h1.5L14 7.5 12.5 6zM12.5 6l1.5-1.5 1.5 1.5L14 7.5"/>', 17) + '</button>' : '<span class="plok" title="Recepción ya lo modificó una vez">✎✓</span>') + (G ? '<button type="button" class="ia" data-pl="del" data-id="' + esc(x.id) + '" title="Borrar este registro" aria-label="Borrar este registro">' + IC.trash + '</button>' : '') + '</td>' : '') + '</tr>'
+      + (hf.ed === x.id ? edRow(x) : '')).join('');
+    t.innerHTML = '<table class="dtb"><thead><tr>' + (can ? '<th class="sb" title="Ya se dio de alta en el sistema externo">✔</th>' : '') + '<th>FECHA</th><th>TIEMPO</th><th>PLACA</th><th>UNIDAD</th><th>ASESOR</th><th>MOTIVO</th><th>FOLIO</th>' + (can ? '<th></th>' : '') + '</tr></thead><tbody>' + (rows || '<tr><td colspan="9" style="color:var(--mut)">Sin registros.</td></tr>') + '</tbody></table>';
   }
   function mount(box) {
-    el = box; S = null; drafts = {}; vista = 'tab'; hist = null; sig = {}; gsig = ''; hf = {mes: '', dia: '', placa: '', mot: '', q: '', pend: false};
+    el = box; S = null; drafts = {}; vista = 'tab'; hist = null; sig = {}; gsig = ''; hf = {mes: '', dia: '', placa: '', mot: '', q: '', pend: false, ed: ''};
     const st = staff();
     el.innerHTML = '<div class="plwrap"><div class="plbar"><div><h2>Prueba de manejo</h2><p class="rb-sub">Aquí se registran las placas de demostración que te llevas para una prueba de manejo (no es el trámite de placas del cliente). Llena los datos y toca INICIAR. Cuando regreses, toca DETENER: el tiempo se registra solo.</p></div>' + (st ? '<div class="plseg"><button type="button" class="on" data-pl="vista" data-v="tab" title="Tablero de placas" aria-label="Tablero de placas">' + IC.plate + '</button><button type="button" data-pl="vista" data-v="hist" title="Historial de uso" aria-label="Historial de uso">' + LIST + '</button>' + (esG() ? '<button type="button" data-pl="vista" data-v="cfg" title="Configuración: placas y unidades" aria-label="Configuración">' + IC.gear + '</button>' : '') + '</div>' : '') + '</div>'
       + '<datalist id="pl-ases"></datalist><div id="pl-body"><div id="pl-grid"></div></div></div>';

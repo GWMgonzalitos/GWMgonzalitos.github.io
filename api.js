@@ -333,6 +333,7 @@
     apiPlacasMarcar: (t, id, v) => rpc('api_placas_marcar', { p_id: String(id), valor: !!v }),
     apiPlacasFolio: (t, id, folio) => rpc('api_placas_folio', { p_id: String(id), folio: String(folio || '') }),
     apiPlacasBorrar: (t, id) => rpc('api_placas_borrar', { p_id: String(id) }),
+    apiPlacasEditar: (t, id, d) => rpc('api_placas_editar', { p_id: String(id), d: d || {} }),
     apiPlacasCfg: (t, c) => rpc('api_placas_cfg', { c: c || {} }),
 
     /* ---------- KPI's ---------- */
