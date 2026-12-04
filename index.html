@@ -58,6 +58,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
 #cnt{color:var(--mut)}#cnt b{color:var(--ink)}
 #cnt button{border:0;background:#f1f4f9;color:var(--mut);border-radius:99px;padding:3px 11px;cursor:pointer;font:inherit;font-size:12.5px}
 #cnt button b{color:var(--ink)}
+#cnt button.reas{display:inline-flex;align-items:center;gap:6px;background:#0f1b2d;color:#fff;border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px}#cnt button.reas svg{width:16px;height:16px}
 #cnt button.ic,#cnt button.more{background:none;border-radius:10px;padding:0;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;color:var(--mut);text-decoration:none}
 #cnt button.ic:hover,#cnt button.more:hover{background:#f1f4f9;color:var(--ink)}
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
@@ -1323,7 +1324,7 @@ if(r!=='P'&&r!=='L'&&r!=='F'&&(r!=='V'||sess.inv)){const i=TB.findIndex(x=>x[0]=
  if(sess.pv){const i=TB.findIndex(x=>x[0]==='inv'),j=TB.findIndex(x=>x[0]==='fact');TB.splice(i>=0?i+1:j>=0?j+1:TB.length,0,['pv','Post-venta'])}
  if(G&&!TB.some(x=>x[0]==='altasr')){const i=TB.findIndex(x=>x[0]==='bit');TB.splice(i<0?TB.length:i+1,0,['altasr','Altas de clientes'])}
  if(sess.owner)TB.push(['acc','Accesos de asesores']);
- HOME.nav(TB);if(tab==='home')return HOME.page();const SECD=r==='V'?['mia','rolv','plc','acc']:G?['asis','rol','plc','cfg']:[];
+ HOME.nav(G?TB.filter(x=>x[0]!=='asesor'):TB);if(tab==='home')return HOME.page();const SECD=r==='V'?['mia','rolv','plc','acc']:G?['asis','rol','plc','cfg']:[];
  const MODK=['alta','fact','inv','pv','rec','facs'],MODI={alta:IC.alta,fact:IC.doc,inv:IC.car,pv:IC.pv,rec:IC.rcpt,facs:IC.facs};
  const prim=TB.filter(x=>!MODK.includes(x[0])&&(!SECD.includes(x[0])||x[0]===tab)),sec=TB.filter(x=>SECD.includes(x[0])&&x[0]!==tab),mods=MODK.map(k=>TB.find(x=>x[0]===k)).filter(Boolean);
  const tabsH=r?'':`<div class="tabsw"><div class="tabs">${prim.map(x=>`<button data-act="tab" data-v="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}${mods.length?`<span class="tdiv" title="Módulos"></span>`+mods.map(x=>`<button data-act="tab" data-v="${x[0]}" class="tmod${tab===x[0]?' on':''}" title="Módulo: ${x[1]}">${MODI[x[0]]}<span>${x[1]}</span>${x[0]==='pv'?'<em class="pvb" id="pvb"></em>':''}</button>`).join(''):''}${sec.length?`<div class="dd tmore"><button type="button" data-act="mt" title="Más secciones" aria-label="Más secciones">${IC.dots}</button></div>`:''}</div>${sec.length?`<div class="ddm" id="tmm">${sec.map(x=>`<div class="ddo" data-act="tab" data-v="${x[0]}">${x[1]}</div>`).join('')}</div>`:''}</div>`;
@@ -1352,7 +1353,7 @@ function renderData(full){if(!$('#tbl'))return;needVnc();const G=sess.r==='G',R=
  const cm={};b.forEach(r=>{const k=mkey(r.ts);cm[k]=(cm[k]||0)+1});
  const qd=$('#qdia');if(qd)qd.style.display=ui.dia?'':'none';
  const mks=Object.keys(cm).sort().reverse();
- $('#cnt').innerHTML=`<b>${base.length}</b> ${base.length===1?'cliente':'clientes'}`+(mks.length>1?mks.map(k=>`<button data-act="chip" data-v="${k}">${mlab(k)} <b>${cm[k]}</b></button>`).join(''):'')+(more?`<button class="ic" data-act="loadall" title="Cargar meses anteriores" aria-label="Cargar meses anteriores">${IC.hist}</button>`:'')+`<button class="ic" data-act="ord" style="margin-left:auto" title="${ui.asc?'Más antiguos primero (clic para invertir)':'Más recientes primero (clic para invertir)'}" aria-label="Cambiar el orden">${ui.asc?IC.asc:IC.desc}</button>`;
+ $('#cnt').innerHTML=`<b>${base.length}</b> ${base.length===1?'cliente':'clientes'}`+(mks.length>1?mks.map(k=>`<button data-act="chip" data-v="${k}">${mlab(k)} <b>${cm[k]}</b></button>`).join(''):'')+(more?`<button class="ic" data-act="loadall" title="Cargar meses anteriores" aria-label="Cargar meses anteriores">${IC.hist}</button>`:'')+(sess.r==='G'?`<button class="reas" data-act="tab" data-v="asesor" style="margin-left:auto">${IC.users} Reasignar clientes</button>`:'')+`<button class="ic" data-act="ord" style="${sess.r==='G'?'':'margin-left:auto'}" title="${ui.asc?'Más antiguos primero (clic para invertir)':'Más recientes primero (clic para invertir)'}" aria-label="Cambiar el orden">${ui.asc?IC.asc:IC.desc}</button>`;
  if(none){$('#tbl').innerHTML='<p style="padding:16px;color:var(--mut)">Elige un asesor para ver su hoja.</p>';return}
  const l0=base.filter(r=>!ui.temp||(ui.temp==='-'?!r.temp:r.temp===ui.temp)),l=ui.asc?l0.slice().reverse():l0,lim=ui.lim||LIM,sh=l.length>lim?l.slice(0,lim):l;
  if(sess.r==='V'){$('#tbl').innerHTML=CL.list(sh,l);return}
@@ -4610,14 +4611,14 @@ const HOME = (() => {
       const t = d.dat || {}, b = d.bit || {}, a = d.asis || {}, ro = Array.isArray(d.rol) ? d.rol : [], s = d.sol || {}, ct = d.cont || {}, k = d.kpi || {};
       if (r === 'G') add('datos', IC.doc2, 'DATOS', t.mes, 'clientes este mes', [P(t.sin, t.sin + ' sin seguimiento', 'r'), P(t.ven, pl(t.ven, 'vendido', 'vendidos'), 'v'), P(t.sub, t.sub + ' sin subir', 'a')]);
       else add('datos', IC.doc2, 'DATOS', t.hoy, 'clientes hoy', [P(t.hsin, t.hsin + ' sin seguimiento', 'r'), [N0(t.mes) + ' este mes', '']]);
-      add('asesor', IC.users, 'Por asesor', d.nase, 'asesores', [['Ver y reasignar', '']], '', 1);
+      if (r !== 'G') add('asesor', IC.users, 'Por asesor', d.nase, 'asesores', [['Ver y reasignar', '']], '', 1);
       if (r === 'G') add('altasr', IC.alta, 'Altas de clientes', d.altp, 'por revisar', [P(d.altp, 'Esperan No. de cliente', 'a')], '', 1);
       add('sol', IC.doc2, 'Solicitudes', s.mes || 0, (s.mes === 1 ? 'emitida' : 'emitidas') + ' este mes', [P(s.emi, s.emi + ' por emitir', 'r'), P(s.apr, pl(s.apr, 'aprobada', 'aprobadas'), 'v')]);
       add('cont', IC.goal, 'Contratos', ct.fir, ct.meta ? 'de ' + ct.meta + ' firmados' : 'firmados', [P(ct.por, ct.por + ' por firmar', 'a')], ct.meta ? '<div class="h2bar"><div style="width:' + Math.min(100, Math.round((ct.fir || 0) / ct.meta * 100)) + '%"></div></div>' : '');
       add('kpi', IC.mega, "KPI's", k.ven, k.obj ? 'ventas · objetivo ' + k.obj : 'ventas del mes', [P(k.obj, Math.round((k.ven || 0) / (k.obj || 1) * 100) + '% del objetivo', 'a'), P(k.sol, k.sol + ' solicitudes', '')]);
       add('bit', IC.book, 'Bitácora', r === 'R' ? b.hoy : b.aut, r === 'R' ? 'entregas hoy' : 'por autorizar', [r === 'R' ? P(b.aut, b.aut + ' por autorizar', 'a') : P(b.hoy, pl(b.hoy, 'entrega hoy', 'entregas hoy'), '')]);
-      add('asis', IC.clock, 'Asistencia', a.lleg, 'de ' + N0(a.tot) + ' llegaron', [a.tot && a.tot > a.lleg ? [(a.tot - a.lleg) + ' faltan', 'r'] : ['Completa', 'v']]);
-      add('rol', IC.cal, 'Rol de piso', ro.length, ro.length === 1 ? 'turno hoy' : 'turnos hoy', ro.slice(0, 2).map(x => [String(x.a).replace(/^EQ\d+\s+/i, '').split(' ')[0] + ' ' + hr(x.h), ''])
+      if (r !== 'G') add('asis', IC.clock, 'Asistencia', a.lleg, 'de ' + N0(a.tot) + ' llegaron', [a.tot && a.tot > a.lleg ? [(a.tot - a.lleg) + ' faltan', 'r'] : ['Completa', 'v']]);
+      if (r !== 'G') add('rol', IC.cal, 'Rol de piso', ro.length, ro.length === 1 ? 'turno hoy' : 'turnos hoy', ro.slice(0, 2).map(x => [String(x.a).replace(/^EQ\d+\s+/i, '').split(' ')[0] + ' ' + hr(x.h), ''])
         , '', r === 'G');
     } else if (r === 'F') {
       const s = d.sol || {}, ct = d.cont || {}, k = d.kpi || {};
@@ -4679,7 +4680,7 @@ const HOME = (() => {
   function page() { setTimeout(() => ini(), 0); return top() + '<div class="h2" id="h2">' + body() + '</div>' }
   function after() { ini() }
   // Barra de abajo (celular). [clave, nombre corto] · '+' = botón rojo
-  const BARS = {V: [['mia', 'Asistencia'], ['+', 'reg'], ['rolv', 'Rol de piso']], G: [['asesor', 'Por asesor'], ['rol', 'Rol de piso'], ['plc', 'Prueba']],
+  const BARS = {V: [['mia', 'Asistencia'], ['+', 'reg'], ['rolv', 'Rol de piso']], G: [['asis', 'Asistencia'], ['rol', 'Rol de piso'], ['plc', 'Prueba']],
     R: [['plc', 'Prueba']], F: [['ptr', 'Placas']], A: [['altasr', 'Altas']], N: [['+', 'lnk']], P: [], L: [['rech', 'Rechazos'], ['+', 'kdia']]};
   function barKeys() { return (BARS[sess.r] || []).filter(x => x[0] === '+' ? (x[1] === 'lnk' || has(x[1])) : has(x[0])) }
   function bar() {
