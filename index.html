@@ -629,7 +629,11 @@ input[type=date]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http:%2F
 .hms:hover{background:#f6f9fe;border-color:#c5d3ea}.hms:active{transform:scale(.99)}
 .hms b{flex:1;font-size:19px;font-weight:600}
 .hmi{flex:none;width:46px;height:46px;border-radius:14px;border:1.5px solid #cdd7e6;background:#f4f7fc;display:inline-flex;align-items:center;justify-content:center;color:var(--navy)}.hmi svg{width:24px;height:24px}
-.hmi.s{width:38px;height:38px;border-radius:12px;color:#dc2626;background:#fef2f2;border-color:#fecaca}.hmi.s svg{width:19px;height:19px}.hmi.s.pv{color:#16a34a;background:#f0fdf4;border-color:#bbf7d0}.hmi.s.pb{color:#2563eb;background:#eff6ff;border-color:#bfdbfe}
+.hmi.s{width:38px;height:38px;border-radius:12px;color:#dc2626;background:#fef2f2;border-color:#fecaca}.hmi.s svg{width:19px;height:19px}.hmi.s.pn{color:#0f1b2d;background:#f1f5f9;border-color:#e2e8f0}.hmpush{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid #bfdbfe;background:#eff6ff;border-radius:14px;padding:12px;margin-bottom:10px;font:inherit;color:#0f1b2d;cursor:pointer}.hmpush b{display:block;font-size:14px}.hmpush small{display:block;color:#475569;font-size:12.5px;margin-top:2px}
+.hmall{display:block;margin:2px 0 8px auto;border:0;background:none;color:#64748b;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+#ntpop{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:10000;display:flex;align-items:center;gap:12px;width:min(440px,calc(100vw - 24px));padding:12px 14px;border:1px solid #e2e8f0;border-radius:16px;background:#fff;color:#0f1b2d;text-align:left;box-shadow:0 18px 40px rgba(15,27,45,.25);cursor:pointer;transition:transform .28s cubic-bezier(.2,.9,.3,1.2);font:inherit}
+#ntpop.on{transform:translate(-50%,0)}#ntpop b{display:block;font-size:14px}#ntpop small{display:block;color:#64748b;font-size:12.5px;margin-top:2px}#ntpop .hmi{flex:none}
+.hmi.s.pv{color:#16a34a;background:#f0fdf4;border-color:#bbf7d0}.hmi.s.pb{color:#2563eb;background:#eff6ff;border-color:#bfdbfe}
 .hmc{color:#94a3b8;display:inline-flex;margin-left:auto}
 .hmd{display:flex;justify-content:center;gap:9px;padding-top:14px}.hmd i{width:9px;height:9px;border-radius:50%;background:#cbd5e1;cursor:pointer;transition:.2s}.hmd i.on{background:var(--navy);width:24px;border-radius:5px}
 #hov{position:fixed;inset:0;z-index:60}.hmbg{position:absolute;inset:0;background:#0b142266}
@@ -1467,7 +1471,7 @@ async function saveRec(id,f,quiet){const r=regs.find(x=>x.id===id),old=Object.as
 
 
 function msg(t,er){const m=$('#msg');if(!m)return;m.textContent=t;m.className='msg'+(er?' er':'');m.style.display='block'}
-function logout(){try{GWM_SALIR()}catch(x){}try{solFlush()}catch(x){}FX.reset();FAC.reset();sess=null;qrErr=false;qrUrl=null;regs=[];asis=[];VER={r:'',a:''};loadAll=false;more=false;hdrP=null;solReset();try{sessionStorage.removeItem('gwm_s')}catch(x){}view='form';render()}
+function logout(){try{PUSH.salir()}catch(x){}try{GWM_NOTIF.off()}catch(x){}try{GWM_SALIR()}catch(x){}try{solFlush()}catch(x){}FX.reset();FAC.reset();sess=null;qrErr=false;qrUrl=null;regs=[];asis=[];VER={r:'',a:''};loadAll=false;more=false;hdrP=null;solReset();try{sessionStorage.removeItem('gwm_s')}catch(x){}view='form';render()}
 
 function adopt(x){if(x&&x.__v){if(x.__sync)VER.r=x.__v;delete x.__v;delete x.__sync}return x}
 async function setSub(t){const id=t.dataset.id,r=regs.find(x=>x.id===id);if(!r){t.checked=!t.checked;return}const v=t.checked,old=!!r.subido,td=t.parentNode;r.subido=v;td.classList.toggle('on',v);
@@ -4020,6 +4024,34 @@ const RECARGA = (() => {
   return {ic};
 })();
 function NOMB() { return sess ? (sess.a && sess.a !== '*' ? sess.a : sess.u) : ''; }
+/* ===== Avisos con la app cerrada (Web Push) ===== */
+const PUSH = (() => {
+  const ok = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const inst = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true } catch (e) { return false } };
+  let reg = null, hecho = '';
+  const b64 = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+  async function sw() { if (!reg) reg = await navigator.serviceWorker.register('sw.js'); return reg; }
+  async function activar(silencio) {
+    if (!sess) return false;
+    if (!ok()) { if (!silencio) toast(ios && !inst() ? 'En iPhone primero agrega la app a tu pantalla de inicio (Compartir → Agregar a inicio) y ábrela desde ahí.' : 'Este navegador no permite avisos con la app cerrada.'); return false; }
+    if (silencio && (Notification.permission !== 'granted' || hecho === sess.u)) return false;
+    const perm = silencio ? Notification.permission : await Notification.requestPermission();
+    if (perm !== 'granted') { if (!silencio) toast('No se activaron: el permiso de notificaciones está bloqueado en este navegador.'); return false; }
+    try {
+      const r = await sw(); await navigator.serviceWorker.ready;
+      let s = await r.pushManager.getSubscription();
+      if (!s) { const pub = await api('apiPushPub', sess.token); s = await r.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64(pub)}); }
+      await api('apiPushGuardar', sess.token, s.toJSON(), navigator.userAgent); hecho = sess.u;
+      if (!silencio) { toast('Listo: te llegarán los avisos aunque la app esté cerrada.'); }
+      return true;
+    } catch (e) { if (!silencio) toast('No se pudieron activar los avisos: ' + (e.message || e)); return false; }
+  }
+  async function salir() { hecho = ''; try { if (!ok()) return; const r = reg || await navigator.serviceWorker.getRegistration(); const s = r && await r.pushManager.getSubscription(); if (s) await api('apiPushBorrar', sess.token, s.endpoint); } catch (e) {} }
+  const falta = () => ok() ? Notification.permission === 'default' || (Notification.permission === 'granted' && hecho !== (sess && sess.u)) : (ios && !inst());
+  try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', ev => { const t = ev.data && ev.data.gwmTab; if (t && sess) { tab = t; render(); } }); } catch (e) {}
+  return {activar, salir, falta};
+})();
 function FIN() { return !!(sess && sess.r === 'F' && sess.a === '*'); }
 /* ===== Rechazos de leads: el asesor publica el link, Redes lo atiende ===== */
 const RECH = (() => {
@@ -4536,8 +4568,45 @@ const HOME = (() => {
     if (APF && nuevas.length) { ding(); } if (APF && nuevas.length) toast(nuevas.length === 1 ? nuevas[0].a + ' apartó la unidad ' + nuevas[0].inv + ' para ' + nuevas[0].c + '.' : nuevas.length + ' unidades nuevas apartadas.');
     APF = true;
   }
+  /* ===== Bandeja de notificaciones (llegan al instante por Realtime) ===== */
+  let NT = {nl: 0, lista: [], u: ''}, ntT = 0;
+  const NTIC = {lead: () => IC.users, resp: () => IC.doc2, solnueva: () => IC.doc2, solok: () => IC.doc2, solno: () => IC.doc2, solst: () => IC.doc2, contrato: () => IC.doc2,
+    alta: () => IC.alta, altaok: () => IC.alta, altadev: () => IC.alta, rech: () => IC.users, rechok: () => IC.users, ptr: () => IC.plate, ptrapr: () => IC.plate, ptrrec: () => IC.plate, bit: () => IC.doc, bitok: () => IC.doc, bitno: () => IC.doc};
+  const NTC = t => /ok$|apr$|contrato/.test(t) ? 'pv' : /no$|dev$/.test(t) ? '' : /rec$/.test(t) ? 'pb' : 'pn';
+  async function ntLoad() {
+    if (!sess || typeof api !== 'function') return; const k = sess.u + '|' + sess.r;
+    try { const r = await (api.raw || api)('apiNotifs', sess.token, 40); if (!sess || sess.u + '|' + sess.r !== k) return; NT = {nl: r.nl || 0, lista: r.lista || [], u: k}; } catch (e) { return }
+    badge(); const o = ov(); if (o && o.className === 'bell') show('bell');
+  }
+  function ntPop(n) {
+    let w = document.getElementById('ntpop'); if (w) w.remove();
+    w = document.createElement('button'); w.id = 'ntpop'; w.type = 'button';
+    w.innerHTML = '<span class="hmi s ' + NTC(n.tipo) + '">' + (NTIC[n.tipo] || (() => IC.bell || ''))() + '</span><span><b>' + esc(n.tit) + '</b>' + (n.txt ? '<small>' + esc(n.txt) + '</small>' : '') + '</span>';
+    w.onclick = () => { w.remove(); ntGo(n); };
+    document.body.appendChild(w); requestAnimationFrame(() => w.classList.add('on'));
+    clearTimeout(ntT); ntT = setTimeout(() => { w.classList.remove('on'); setTimeout(() => w.remove(), 300); }, 5000);
+  }
+  function ntGo(n) {
+    if (!n.leido) { n.leido = true; NT.nl = Math.max(0, NT.nl - 1); badge(); try { api('apiNotifsLeer', sess.token, [n.id]).catch(() => {}); } catch (e) {} }
+    close(); let k = n.tab || 'home';
+    if (k === 'datos' || k === 'sol' || k === 'inv' || k === 'facs' || k === 'pv') ui = {mes: MES0(), ases: sess.r === 'V' ? sess.a : '', uni: '', temp: '', q: '', dia: '', asc: false, open: k === 'datos' && n.ref ? n.ref : null, del: false, lim: LIM};
+    tab = k; render();
+  }
+  let ntRef = 0;
+  function ntLlego(m) {
+    if (!sess) return; const n = m && m.new;
+    if (m.eventType === 'INSERT' && n) {
+      const x = {id: n.id, ts: n.ts, tipo: n.tipo, tit: n.titulo, txt: n.texto, tab: n.tab, ref: n.ref, leido: n.leido};
+      if (!NT.lista.some(y => y.id === x.id)) { NT.lista.unshift(x); NT.lista = NT.lista.slice(0, 60); if (!x.leido) NT.nl++; }
+      badge(); ding(); ntPop(x); const o = ov(); if (o && o.className === 'bell') show('bell');
+      clearTimeout(ntRef); ntRef = setTimeout(() => { try { ini(true) } catch (e) {} }, 350);
+    } else if (m.eventType === 'UPDATE' && n) {
+      const y = NT.lista.find(z => z.id === n.id); if (y && !y.leido && n.leido) { y.leido = true; NT.nl = Math.max(0, NT.nl - 1); badge(); }
+    }
+  }
+  function ntSub() { try { if (window.GWM_NOTIF && sess) GWM_NOTIF.sub(GWM_NOTIF.uid(), ntLlego); } catch (e) {} }
   const nPv = () => { try { return (typeof PV !== 'undefined' && sess && sess.r === 'V' && sess.pv) ? PV.due().length : 0 } catch (e) { return 0 } };
-  const nBell = () => { try { const na = altB().length + rcB().length + ptB().length + paB().length; if (sess && sess.r === 'G') return apN().length + na; return nPv() + SF.length + na } catch (e) { return 0 } };
+  const nBell = () => { try { const na = NT.u === (sess.u + '|' + sess.r) ? NT.nl : 0; if (sess && sess.r === 'G') return apN().length + na; return nPv() + SF.length + na } catch (e) { return 0 } };
   async function pollSF() {
     if (!sess || sess.r !== 'V' || !sess.fact || typeof api !== 'function' || document.hidden) return;
     let l; try { l = await api('apiFactCuentas', sess.token) } catch (e) { return }
@@ -4592,7 +4661,9 @@ const HOME = (() => {
     if (!sess || sess.u + '|' + sess.r !== k) { INIo = false; return ini(true) }
     if (r0 && (!r0.yo || r0.yo === sess.r)) { INI = r0; INIu = k; INIt = Date.now() }
     const b = document.getElementById('h2'); if (b && tab === 'home') { b.innerHTML = body(); } const t = document.getElementById('hbar'); if (t) t.outerHTML = bar();
-    badge(); if (antes >= 0 && nBell() > antes) ding();
+    badge();
+    if (NT.u !== k) { ntSub(); ntLoad(); PUSH.activar(true);
+      try { const q = new URLSearchParams(location.search).get('tab'); if (q) { history.replaceState(null, '', location.pathname); tab = q; render(); } } catch (e) {} }
     if (INIo) { INIo = false; ini(true); }
   }
   /* Aviso al instante desde otro teléfono */
@@ -4610,8 +4681,8 @@ const HOME = (() => {
     } catch (e) {}
   }
   /* Revisa avisos nuevos cada 30 segundos mientras la app está abierta */
-  setInterval(() => { try { if (sess && view === 'int' && !document.hidden) ini(true); } catch (e) {} }, 30000);
-  document.addEventListener('visibilitychange', () => { try { if (!document.hidden && sess && view === 'int') ini(true); } catch (e) {} });
+  setInterval(() => { try { if (sess && view === 'int' && !document.hidden) { ini(true); ntSub(); ntLoad(); } } catch (e) {} }, 30000);
+  document.addEventListener('visibilitychange', () => { try { if (!document.hidden && sess && view === 'int') { ini(true); ntSub(); ntLoad(); } } catch (e) {} });
   function hero() {
     const d = INId(), r = sess.r;
     const H = (k, ic, t, s, bt, ok) => '<div class="h2h' + (ok ? ' ok' : '') + '"' + (k ? ' data-act="tab" data-v="' + k + '"' : '') + '><i>' + ic + '</i><div><b>' + t + '</b><small>' + s + '</small></div>' + (bt || '') + '</div>';
@@ -4744,17 +4815,23 @@ const HOME = (() => {
   const altH = () => altB().map(x => sess.r === 'A' || sess.r === 'G' ?
       '<button class="hmn nw" data-h="alt" data-id="al:' + esc(x.id) + '"><span class="hmi s">' + IC.alta + '</span><span><b>Alta nueva: ' + esc(x.n) + '</b><small>' + esc(eqNm(x.a || '')) + ' · ponle su No. de cliente</small></span><span class="hmc">' + I.chev + '</span></button>' :
       '<button class="hmn nw" data-h="alt" data-id="al:' + esc(x.id) + ':' + esc(x.e) + '"><span class="hmi s">' + IC.alta + '</span><span><b>' + (x.e === 'ok' ? 'No. de cliente ' + esc(x.no) + ' para ' + esc(x.n) : 'Te regresaron el alta de ' + esc(x.n)) + '</b><small>' + (x.e === 'ok' ? 'Ya puedes facturarlo; se llena solo en el Facturador' : esc(x.nota || 'Revisa qué falta')) + '</small></span><span class="hmc">' + I.chev + '</span></button>').join('');
+  const pushH = () => PUSH.falta() ? '<button class="hmpush" data-h="push"><span class="hmi s pn">' + (IC.bell || IC.phone) + '</span><span><b>Activa los avisos en este teléfono</b><small>Te llegan aunque la app esté cerrada, como los de WhatsApp.</small></span></button>' : '';
+  function ntH() {
+    if (NT.u !== (sess.u + '|' + sess.r) || !NT.lista.length) return pushH();
+    const ago = t => { const m = Math.max(0, Math.floor((Date.now() - Date.parse(t)) / 6e4)); return m < 1 ? 'ahora' : m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.floor(m / 60) + ' h' : 'hace ' + Math.floor(m / 1440) + ' d' };
+    return pushH() + (NT.nl ? '<button class="hmall" data-h="ntall">Marcar todo como leído</button>' : '') + NT.lista.slice(0, 30).map((x, i) => '<button class="hmn' + (x.leido ? '' : ' nw') + '" data-h="ntn" data-i="' + i + '"><span class="hmi s ' + NTC(x.tipo) + '">' + (NTIC[x.tipo] || (() => IC.doc))() + '</span><span><b>' + esc(x.tit) + '</b><small>' + (x.txt ? esc(x.txt) + ' · ' : '') + ago(x.ts) + '</small></span><span class="hmc">' + I.chev + '</span></button>').join('');
+  }
   function bell() {
     if (sess && sess.r === 'G') {
       const l = AP.slice(0, 12), s = seenL();
       const ago = t => { const m = Math.max(0, Math.floor((Date.now() - Date.parse(t)) / 6e4)); return m < 60 ? 'hace ' + Math.max(1, m) + ' min' : m < 1440 ? 'hace ' + Math.floor(m / 60) + ' h' : 'hace ' + Math.floor(m / 1440) + ' d' };
-      return '<div class="hmpn hmpb"><div class="hmpt">Notificaciones</div>' + ptH() + paH() + altH() + (l.length ? l.map(x => '<button class="hmn' + (s.indexOf(x.id) < 0 ? ' nw' : '') + '" data-h="apt" data-id="' + esc(x.id) + '"><span class="hmi s">' + IC.car + '</span><span><b>' + esc(x.a) + ' apartó la unidad ' + esc(x.inv) + '</b><small>' + esc(x.c) + ' · ' + ago(x.t) + '</small></span><span class="hmc">' + I.chev + '</span></button>').join('') + (apN().length ? '<button class="hmn" data-h="apall"><span class="hmi">' + SV('<path d="M4 10.5l4 4 8-9"/>', 18) + '</span><b>Marcar todas como vistas</b></button>' : '') : '<p class="mut" style="padding:10px 14px;margin:0">Sin notificaciones.</p>') + '</div>';
+      return '<div class="hmpn hmpb"><div class="hmpt">Notificaciones</div>' + ntH() + (l.length ? l.map(x => '<button class="hmn' + (s.indexOf(x.id) < 0 ? ' nw' : '') + '" data-h="apt" data-id="' + esc(x.id) + '"><span class="hmi s">' + IC.car + '</span><span><b>' + esc(x.a) + ' apartó la unidad ' + esc(x.inv) + '</b><small>' + esc(x.c) + ' · ' + ago(x.t) + '</small></span><span class="hmc">' + I.chev + '</span></button>').join('') + (apN().length ? '<button class="hmn" data-h="apall"><span class="hmi">' + SV('<path d="M4 10.5l4 4 8-9"/>', 18) + '</span><b>Marcar todas como vistas</b></button>' : '') : '<p class="mut" style="padding:10px 14px;margin:0">Sin notificaciones.</p>') + '</div>';
     }
     const l = nPv() ? PV.due() : [];
     const ago = t => { const d = Math.floor((Date.now() - t) / 864e5); return d < 1 ? 'Toca hoy' : 'Vencido hace ' + d + (d === 1 ? ' día' : ' días') };
     const hs = SF.map(x => '<button class="hmn" data-h="pdf" data-f="' + esc(x.folio) + '"><span class="hmi s">' + IC.doc + '</span><span><b>Falta el PDF de la factura' + (x.noFactura ? ' ' + esc(x.noFactura) : '') + '</b><small>' + esc(x.nombre) + ' · súbela para que quede en su cuenta</small></span><span class="hmc">' + I.chev + '</span></button>').join('');
     const hp = l.map(x => '<button class="hmn" data-h="seg" data-f="' + esc(x.folio) + '"><span class="hmi s">' + IC.phone + '</span><span><b>' + esc(x.nombre) + '</b><small>' + esc(x.t) + ' · ' + ago(x.desde) + '</small></span><span class="hmc">' + I.chev + '</span></button>').join('');
-    return '<div class="hmpn hmpb"><div class="hmpt">Notificaciones</div>' + (ptH() + paH() + rcH() + altH() + hs + hp || '<p class="mut hmem">No tienes notificaciones por ahora.</p>') + '</div>';
+    return '<div class="hmpn hmpb"><div class="hmpt">Notificaciones</div>' + (ntH() + hs + hp || '<p class="mut hmem">No tienes notificaciones por ahora.</p>') + '</div>';
   }
   function menu() {
     const h = modsV().map(x => { const ok = okM(x[0]); return ok ?
@@ -4782,6 +4859,9 @@ const HOME = (() => {
     if (a === 'lnk') { const u = lnkUrl(), ok = () => toast('Link copiado. Compártelo con tu cliente.'); try { navigator.clipboard.writeText(u).then(ok, () => prompt('Copia tu link:', u)) } catch (x) { prompt('Copia tu link:', u) } return }
     if (a === 'menu' || a === 'bell' || a === 'mas') { const same = o && o.className === a; close(); if (!same) show(a); return }
     if (a === 'x') { close(); return }
+    if (a === 'push') { PUSH.activar(false).then(() => { const o = ov(); if (o && o.className === 'bell') show('bell'); }); return }
+    if (a === 'ntn') { const n = NT.lista[+t.dataset.i]; if (n) ntGo(n); return }
+    if (a === 'ntall') { NT.lista.forEach(x => x.leido = true); NT.nl = 0; badge(); try { api('apiNotifsLeer', sess.token, null).catch(() => {}); } catch (x) {} show('bell'); return }
     if (a === 'pan') { mark([t.dataset.id]); close(); badge(); return }
     if (a === 'ptn') { mark(ptB().map(x => 'pt:' + x.id)); close(); tab = 'ptr'; render(); badge(); return }
     if (a === 'rcn') { mark(rcB().map(x => 'rc:' + x.id)); close(); tab = 'rech'; render(); badge(); return }

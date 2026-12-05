@@ -25,6 +25,22 @@
     send(t) { try { const c = canalAv(); if (c) c.send({ type: 'broadcast', event: 'aviso', payload: { t: t, ts: Date.now() } }); } catch (e) {} }
   };
   window.GWM_DB = db;
+  /* Bandeja de notificaciones: Realtime manda cada aviso nuevo al instante a quien le toca. */
+  let canalN = null, uidN = '';
+  window.GWM_NOTIF = {
+    sub(uid, cb) {
+      if (!uid) return; if (canalN && uidN === uid) return;
+      try { if (canalN) db.removeChannel(canalN); } catch (e) {}
+      uidN = uid;
+      try {
+        canalN = db.channel('ntf-' + uid)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'notifs', filter: 'para=eq.' + uid }, m => { try { cb(m); } catch (e) {} })
+          .subscribe();
+      } catch (e) { canalN = null; }
+    },
+    off() { try { if (canalN) db.removeChannel(canalN); } catch (e) {} canalN = null; uidN = ''; },
+    uid() { return sessionStorage.getItem('gwm_uid') || ''; }
+  };
 
   const correo = u => String(u || '').trim().toLowerCase().replace(/\s+/g, '') + DOMINIO;
   const err = m => new Error(String(m || 'Error').replace(/^.*?ERROR:\s*/, ''));
@@ -374,6 +390,16 @@
     apiFactPlacasGuardar: (t, folio, nf, p) => rpc('api_fact_placas_guardar', { p_folio: String(folio), nf: String(nf || ''), pl: p || {} }),
     apiFactBorrar: (t, folio) => rpc('api_fact_borrar', { p_folio: String(folio) }),
     /* ---------- trámite de placas → Financiamiento ---------- */
+    async apiPushPub() {
+      let k = await rpc('api_push_pub');
+      if (!k) { const { data, error } = await db.functions.invoke('push', { body: { init: true } }); if (error) throw err(error.message); k = data && data.pub; }
+      if (!k) throw new Error('El servicio de avisos todavía no está listo.');
+      return k;
+    },
+    apiPushGuardar: (t, sub, ua) => rpc('api_push_guardar', { s: sub, p_ua: String(ua || '') }),
+    apiPushBorrar: (t, ep) => rpc('api_push_borrar', { p_endpoint: String(ep || '') }),
+    apiNotifs: (t, lim) => rpc('api_notifs', { p_lim: lim || 40 }),
+    apiNotifsLeer: (t, ids) => rpc('api_notifs_leer', { p_ids: ids && ids.length ? ids.map(Number) : null }),
     apiPlacasFirma: () => rpc('api_placas_firma'),
     apiPlacasFirmaSet: (t, n) => rpc('api_placas_firma_set', { p_nombre: String(n || '') }),
     apiPtrEnviar: (t, folio, d) => rpc('api_ptr_enviar', { p_folio: String(folio), d: d || {} }),
