@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="es"><head><base target="_top"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0b1422">
+<link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0b1422">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GWM">
 <title>GWM Gonzalitos · Registro de Clientes</title>
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{box-sizing:border-box;--navy:#0f1b2d;--ink:#111827;--mut:#64748b;--line:#d9e0ea;--acc:#1d4ed8;--bg:#fff;--soft:#eef4fd}
 *{box-sizing:inherit}
@@ -631,6 +632,26 @@ input[type=date]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http:%2F
 .hmi{flex:none;width:46px;height:46px;border-radius:14px;border:1.5px solid #cdd7e6;background:#f4f7fc;display:inline-flex;align-items:center;justify-content:center;color:var(--navy)}.hmi svg{width:24px;height:24px}
 .hmi.s{width:38px;height:38px;border-radius:12px;color:#dc2626;background:#fef2f2;border-color:#fecaca}.hmi.s svg{width:19px;height:19px}.hmi.s.pn{color:#0f1b2d;background:#f1f5f9;border-color:#e2e8f0}.hmpush{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid #bfdbfe;background:#eff6ff;border-radius:14px;padding:12px;margin-bottom:10px;font:inherit;color:#0f1b2d;cursor:pointer}.hmpush b{display:block;font-size:14px}.hmpush small{display:block;color:#475569;font-size:12.5px;margin-top:2px}
 .hmall{display:block;margin:2px 0 8px auto;border:0;background:none;color:#64748b;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+/* Bandeja de notificaciones */
+.ntw{position:relative;border-radius:14px;overflow:hidden;margin-bottom:6px;transition:height .25s ease,opacity .25s ease,margin .25s ease}
+.ntw.fuera{height:0!important;opacity:0;margin:0}
+.ntw .ntr{position:relative;z-index:1;margin:0!important;transition:transform .22s cubic-bezier(.2,.8,.3,1);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ntw .ntr:not(.nw){background:#fff}
+.ntdel{position:absolute;right:0;top:0;bottom:0;width:84px;border:0;background:#dc2626;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ntdel svg{width:22px;height:22px}
+.ntx{flex:1;min-width:0}
+.ntgrip{flex:none;display:flex;flex-direction:column;gap:3px;padding:0 2px 0 6px;opacity:.45}.ntgrip i{display:block;width:16px;height:2px;border-radius:2px;background:#64748b}
+.ntact{display:none;flex:none;gap:6px}.ntact i{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;background:#f1f5f9;color:#334155;cursor:pointer}
+.ntact i:hover{background:#e2e8f0}.ntact i.del:hover{background:#fee2e2;color:#dc2626}
+.nth{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 6px}.nth .hmall{margin:0}
+.ntf{display:inline-flex;background:#f1f5f9;border-radius:10px;padding:3px;gap:2px}.ntf button{border:0;background:none;border-radius:8px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:700;color:#64748b;cursor:pointer}
+.ntf button.on{background:#fff;color:#0f1b2d;box-shadow:0 1px 3px rgba(15,27,45,.12)}.ntf b{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#dc2626;color:#fff;font-size:11px;margin-left:3px}
+.ntg{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#94a3b8;margin:12px 4px 6px}
+.ntclr{display:flex;align-items:center;gap:6px;margin:10px auto 2px;border:0;background:none;color:#94a3b8;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}.ntclr svg{width:15px;height:15px}.ntclr:hover{color:#dc2626}
+.nthint{display:none;text-align:center;font-size:11.5px;color:#94a3b8;margin:4px 0 0}
+@media (hover:hover) and (pointer:fine){.ntw .ntr:hover .ntact{display:flex}.ntw .ntr:hover .ntgrip{display:none}.ntgrip{display:none}.ntdel{display:none}
+ .ntw .ntr{transition:background .15s}.ntw .ntr:hover{background:#f8fafc}.ntw .ntr.nw:hover{background:#fef9c3}}
+@media (hover:none){.nthint{display:block}}
 #ntpop{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:10000;display:flex;align-items:center;gap:12px;width:min(440px,calc(100vw - 24px));padding:12px 14px;border:1px solid #e2e8f0;border-radius:16px;background:#fff;color:#0f1b2d;text-align:left;box-shadow:0 18px 40px rgba(15,27,45,.25);cursor:pointer;transition:transform .28s cubic-bezier(.2,.9,.3,1.2);font:inherit}
 #ntpop.on{transform:translate(-50%,0)}#ntpop b{display:block;font-size:14px}#ntpop small{display:block;color:#64748b;font-size:12.5px;margin-top:2px}#ntpop .hmi{flex:none}
 .hmi.s.pv{color:#16a34a;background:#f0fdf4;border-color:#bbf7d0}.hmi.s.pb{color:#2563eb;background:#eff6ff;border-color:#bfdbfe}
@@ -1170,7 +1191,7 @@ body.vdk .wrap{overflow-x:clip}
 <div class="wrap"><div id="app"><p style="color:#94a3b8;padding:16px">Cargando…</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=20261201d"></script>
-<script src="api.js?v=20261202a"></script>
+<script src="api.js?v=20261205a"></script>
 <script src="ine-editor.js"></script>
 <script>
 
@@ -4817,12 +4838,46 @@ const HOME = (() => {
   const altH = () => altB().map(x => sess.r === 'A' || sess.r === 'G' ?
       '<button class="hmn nw" data-h="alt" data-id="al:' + esc(x.id) + '"><span class="hmi s">' + IC.alta + '</span><span><b>Alta nueva: ' + esc(x.n) + '</b><small>' + esc(eqNm(x.a || '')) + ' · ponle su No. de cliente</small></span><span class="hmc">' + I.chev + '</span></button>' :
       '<button class="hmn nw" data-h="alt" data-id="al:' + esc(x.id) + ':' + esc(x.e) + '"><span class="hmi s">' + IC.alta + '</span><span><b>' + (x.e === 'ok' ? 'No. de cliente ' + esc(x.no) + ' para ' + esc(x.n) : 'Te regresaron el alta de ' + esc(x.n)) + '</b><small>' + (x.e === 'ok' ? 'Ya puedes facturarlo; se llena solo en el Facturador' : esc(x.nota || 'Revisa qué falta')) + '</small></span><span class="hmc">' + I.chev + '</span></button>').join('');
-  const pushH = () => PUSH.falta() ? '<button class="hmpush" data-h="push"><span class="hmi s pn">' + (IC.bell || IC.phone) + '</span><span><b>Activa los avisos en este teléfono</b><small>Te llegan aunque la app esté cerrada, como los de WhatsApp.</small></span></button>' : '';
+  const CEL = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+  const pushH = () => PUSH.falta() ? '<button class="hmpush" data-h="push"><span class="hmi s pn">' + (CEL() ? (IC.bell || IC.phone) : SV('<rect x="2.5" y="3.5" width="15" height="10" rx="1.5"/><path d="M7 17h6M10 13.5V17"/>', 18)) + '</span><span><b>Activa los avisos en ' + (CEL() ? 'este teléfono' : 'esta computadora') + '</b><small>' + (CEL() ? 'Te llegan aunque la app esté cerrada, como los de WhatsApp.' : 'Te salen en la esquina de la pantalla aunque estés en otra pestaña.') + '</small></span></button>' : '';
+  let NTF = 'all';
+  const ntDia = t => { const d = new Date(t), h = new Date(); h.setHours(0, 0, 0, 0); const x = new Date(d); x.setHours(0, 0, 0, 0); const n = Math.round((h - x) / 864e5); return n <= 0 ? 'Hoy' : n === 1 ? 'Ayer' : n < 7 ? 'Esta semana' : 'Antes' };
   function ntH() {
     if (NT.u !== (sess.u + '|' + sess.r) || !NT.lista.length) return pushH();
     const ago = t => { const m = Math.max(0, Math.floor((Date.now() - Date.parse(t)) / 6e4)); return m < 1 ? 'ahora' : m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.floor(m / 60) + ' h' : 'hace ' + Math.floor(m / 1440) + ' d' };
-    return pushH() + (NT.nl ? '<button class="hmall" data-h="ntall">Marcar todo como leído</button>' : '') + NT.lista.slice(0, 30).map((x, i) => '<button class="hmn' + (x.leido ? '' : ' nw') + '" data-h="ntn" data-i="' + i + '"><span class="hmi s ' + NTC(x.tipo) + '">' + (NTIC[x.tipo] || (() => IC.doc))() + '</span><span><b>' + esc(x.tit) + '</b><small>' + (x.txt ? esc(x.txt) + ' · ' : '') + ago(x.ts) + '</small></span><span class="hmc">' + I.chev + '</span></button>').join('');
+    const L = NT.lista.slice(0, 40).filter(x => NTF === 'all' || !x.leido); let g = '';
+    const rows = L.map(x => { const d = ntDia(x.ts), hd = d !== g ? '<div class="ntg">' + d + '</div>' : ''; g = d;
+      return hd + '<div class="ntw" data-id="' + x.id + '"><button class="ntdel" data-h="ntdel" data-id="' + x.id + '" aria-label="Borrar notificación">' + SV('<path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/>', 18) + '</button>' +
+        '<div class="hmn ntr' + (x.leido ? '' : ' nw') + '" data-h="ntn" data-id="' + x.id + '" role="button" tabindex="0"><span class="hmi s ' + NTC(x.tipo) + '">' + (NTIC[x.tipo] || (() => IC.doc))() + '</span><span class="ntx"><b>' + esc(x.tit) + '</b><small>' + (x.txt ? esc(x.txt) + ' · ' : '') + ago(x.ts) + '</small></span>' +
+        '<span class="ntact">' + (x.leido ? '' : '<i data-h="ntrd" data-id="' + x.id + '" title="Marcar como leída">' + SV('<path d="M4 10.5l4 4 8-9"/>', 17) + '</i>') + '<i class="del" data-h="ntdel" data-id="' + x.id + '" title="Borrar">' + SV('<path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/>', 18) + '</i></span>' +
+        '<span class="ntgrip" aria-hidden="true"><i></i><i></i><i></i></span></div></div>'; }).join('');
+    const leidas = NT.lista.some(x => x.leido);
+    return pushH() + '<div class="nth"><div class="ntf"><button data-h="ntf" data-v="all" class="' + (NTF === 'all' ? 'on' : '') + '">Todas</button><button data-h="ntf" data-v="nl" class="' + (NTF === 'nl' ? 'on' : '') + '">No leídas' + (NT.nl ? ' <b>' + NT.nl + '</b>' : '') + '</button></div>' +
+      (NT.nl ? '<button class="hmall" data-h="ntall">Marcar todo leído</button>' : '') + '</div>' +
+      (rows || '<p class="mut hmem">No tienes notificaciones sin leer. 🎉</p>') +
+      (leidas ? '<button class="ntclr" data-h="ntclr">' + SV('<path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/>', 18) + ' Borrar las leídas</button>' : '') + '<p class="nthint">Desliza a la izquierda para borrar</p>';
   }
+  function ntDel(ids) {
+    ids = ids.map(Number); const quita = NT.lista.filter(x => ids.indexOf(x.id) >= 0);
+    quita.forEach(x => { if (!x.leido) NT.nl = Math.max(0, NT.nl - 1); });
+    ids.forEach(id => { const w = document.querySelector('.ntw[data-id="' + id + '"]'); if (w) { w.style.height = w.offsetHeight + 'px'; requestAnimationFrame(() => w.classList.add('fuera')); } });
+    NT.lista = NT.lista.filter(x => ids.indexOf(x.id) < 0); badge();
+    setTimeout(() => { const o = ov(); if (o && o.className === 'bell') show('bell'); }, 260);
+    try { api('apiNotifsBorrar', sess.token, ids).catch(() => { toast('No se pudo borrar.'); ntLoad(); }); } catch (e) {}
+  }
+  /* Deslizar a la izquierda (teléfono) para mostrar el bote rojo */
+  (() => {
+    let w = null, x0 = 0, y0 = 0, dx = 0, mov = false, eje = '';
+    const cierra = ex => document.querySelectorAll('.ntw.abierta').forEach(n => { if (n !== ex) { n.classList.remove('abierta'); n.querySelector('.ntr').style.transform = ''; } });
+    document.addEventListener('touchstart', e => { const r = e.target.closest && e.target.closest('.ntw .ntr'); if (!r) { if (!(e.target.closest && e.target.closest('.ntdel'))) cierra(); return; } w = r.parentNode; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; mov = false; eje = ''; cierra(w); }, {passive: true});
+    document.addEventListener('touchmove', e => { if (!w) return; const X = e.touches[0].clientX - x0, Y = e.touches[0].clientY - y0;
+      if (!eje) { if (Math.abs(X) < 6 && Math.abs(Y) < 6) return; eje = Math.abs(X) > Math.abs(Y) ? 'x' : 'y'; }
+      if (eje !== 'x') return; mov = true; const base = w.classList.contains('abierta') ? -84 : 0; dx = Math.max(-110, Math.min(0, base + X));
+      const r = w.querySelector('.ntr'); r.style.transition = 'none'; r.style.transform = 'translateX(' + dx + 'px)'; }, {passive: true});
+    document.addEventListener('touchend', () => { if (!w) return; const r = w.querySelector('.ntr'); r.style.transition = '';
+      if (mov) { const ab = dx < -42; w.classList.toggle('abierta', ab); r.style.transform = ab ? 'translateX(-84px)' : ''; w.dataset.sw = '1'; setTimeout(() => { if (w) delete w.dataset.sw; }, 60); }
+      const ww = w; setTimeout(() => { if (ww) delete ww.dataset.sw; }, 80); w = null; }, {passive: true});
+  })();
   function bell() {
     if (sess && sess.r === 'G') {
       const l = AP.slice(0, 12), s = seenL();
@@ -4862,7 +4917,11 @@ const HOME = (() => {
     if (a === 'menu' || a === 'bell' || a === 'mas') { const same = o && o.className === a; close(); if (!same) show(a); return }
     if (a === 'x') { close(); return }
     if (a === 'push') { PUSH.activar(false).then(() => { const o = ov(); if (o && o.className === 'bell') show('bell'); }); return }
-    if (a === 'ntn') { const n = NT.lista[+t.dataset.i]; if (n) ntGo(n); return }
+    if (a === 'ntn') { const w = t.closest('.ntw'); if (w && (w.dataset.sw || w.classList.contains('abierta'))) { w.classList.remove('abierta'); t.style.transform = ''; return } const n = NT.lista.find(x => x.id === +t.dataset.id); if (n) ntGo(n); return }
+    if (a === 'ntdel') { e.stopPropagation(); ntDel([+t.dataset.id]); return }
+    if (a === 'ntrd') { e.stopPropagation(); const n = NT.lista.find(x => x.id === +t.dataset.id); if (n && !n.leido) { n.leido = true; NT.nl = Math.max(0, NT.nl - 1); badge(); try { api('apiNotifsLeer', sess.token, [n.id]).catch(() => {}); } catch (x) {} } show('bell'); return }
+    if (a === 'ntf') { NTF = t.dataset.v; show('bell'); return }
+    if (a === 'ntclr') { ntDel(NT.lista.filter(x => x.leido).map(x => x.id)); return }
     if (a === 'ntall') { NT.lista.forEach(x => x.leido = true); NT.nl = 0; badge(); try { api('apiNotifsLeer', sess.token, null).catch(() => {}); } catch (x) {} show('bell'); return }
     if (a === 'pan') { mark([t.dataset.id]); close(); badge(); return }
     if (a === 'ptn') { mark(ptB().map(x => 'pt:' + x.id)); close(); tab = 'ptr'; render(); badge(); return }

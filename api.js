@@ -400,6 +400,7 @@
     apiPushBorrar: (t, ep) => rpc('api_push_borrar', { p_endpoint: String(ep || '') }),
     apiNotifs: (t, lim) => rpc('api_notifs', { p_lim: lim || 40 }),
     apiNotifsLeer: (t, ids) => rpc('api_notifs_leer', { p_ids: ids && ids.length ? ids.map(Number) : null }),
+    apiNotifsBorrar: (t, ids) => rpc('api_notifs_borrar', { p_ids: ids && ids.length ? ids.map(Number) : null }),
     apiPlacasFirma: () => rpc('api_placas_firma'),
     apiPlacasFirmaSet: (t, n) => rpc('api_placas_firma_set', { p_nombre: String(n || '') }),
     apiPtrEnviar: (t, folio, d) => rpc('api_ptr_enviar', { p_folio: String(folio), d: d || {} }),
