@@ -264,6 +264,23 @@
       if (error) throw err(error.message);
       return data;
     },
+    /* Asistencia desde la app ya abierta: lee el QR con la cámara y registra con la sesión actual (sin volver a escribir la contraseña). */
+    async apiAsisQr(t, texto) {
+      texto = String(texto || '').trim(); let tok = '';
+      try { tok = new URL(texto, location.href).searchParams.get('a') || ''; } catch (e) {}
+      if (!tok && /^[\w-]{8,}$/.test(texto)) tok = texto;
+      if (!tok) throw new Error('Ese no es el QR de asistencia de la agencia.');
+      const q = await rpc('qr_escanear', { a: tok });
+      if (!q || q.state !== 'ok') throw new Error('Ese QR ya no es válido. Escanea el QR de hoy en recepción.');
+      return rpc('api_asistencia', { p_scan: q.scan });
+    },
+    /* Volver a entrar con Face ID: usa la sesión que ya estaba guardada en este teléfono. */
+    async apiReentrar(uid) {
+      let s = null; try { const { data } = await db.auth.getSession(); s = data.session; } catch (e) {}
+      if (!s || (uid && s.user.id !== uid)) return null;
+      sessionStorage.setItem('gwm_uid', s.user.id);
+      try { return await rpc('api_login'); } catch (e) { sessionStorage.removeItem('gwm_uid'); return null; }
+    },
     async apiQrUrl() {
       const tok = await rpc('api_qr');
       return location.origin + location.pathname + '?a=' + encodeURIComponent(tok);
