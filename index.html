@@ -1683,8 +1683,8 @@ function solOpt(banco,estatus){const id=so,s0=(sols||[]).find(x=>x.id===id);if(!
 let bkT=0;
 let bkDr={};const bkHold=()=>bkPend>0||Object.keys(bkDr).length>0;
 function solFlush(){Object.keys(bkDr).forEach(id=>{const d=bkDr[id],c=Object.keys(d).map(b=>[b,d[b]]);delete bkDr[id];if(!c.length)return;bkPend++;
- bkQ=bkQ.then(async()=>{try{let r;try{r=await api('apiSolBancoLote',sess.token,id,c)}catch(x){if(!/apiSolBancoLote|not found|no se encontr.*funci/i.test(String(x&&x.message)))throw x;for(const y of c)r=await api('apiSolBanco',sess.token,id,y[0],y[1])}if(bkPend===1&&!bkDr[id]&&r)solUpd(r)}catch(x){solRe=true;toast('No se guardó el estatus: '+x.message)}finally{bkPend--;solWr++;if(!bkHold()&&solRe){solRe=false;solV='';solT=0;needSol()}}})})}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&sess)solFlush()});window.addEventListener('apifresh',ev=>{const d=ev.detail;if(d.name!=='apiSolList'||!d.data||d.data.same||!sess||bkHold())return;sols=d.data.items;SO=d.data;solV=d.data.v;solT=Date.now();if(view!=='int')return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(tab==='sol')renderSec();if(so){const m=$('#modal2');if(m&&m.firstChild)solModal()}});window.addEventListener('pagehide',()=>{if(sess)solFlush()});
+ bkQ=bkQ.then(async()=>{try{let r;try{r=await api('apiSolBancoLote',sess.token,id,c)}catch(x){if(!/apiSolBancoLote|not found|no se encontr.*funci/i.test(String(x&&x.message)))throw x;for(const y of c)r=await api('apiSolBanco',sess.token,id,y[0],y[1])}if(bkPend===1&&!bkDr[id]&&r)solUpd(r)}catch(x){solRe=true;toast('No se guardó el estatus: '+x.message)}finally{bkPend--;solWr++;if(!bkHold()){try{AV('sol')}catch(x){}try{HOME.ref()}catch(x){}}if(!bkHold()&&solRe){solRe=false;solV='';solT=0;needSol()}}})})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&sess)solFlush()});try{GWM_AVISO.on(p=>{if(!p||p.t!=='sol'||!sess||view!=='int'||tab!=='sol'||bkHold()||so)return;const e=document.activeElement;if(e&&/INPUT|TEXTAREA|SELECT/.test(e.tagName))return;solV='';solT=0;needSol()})}catch(x){}window.addEventListener('apifresh',ev=>{const d=ev.detail;if(d.name!=='apiSolList'||!d.data||d.data.same||!sess||bkHold())return;sols=d.data.items;SO=d.data;solV=d.data.v;solT=Date.now();if(view!=='int')return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(tab==='sol')renderSec();if(so){const m=$('#modal2');if(m&&m.firstChild)solModal()}});window.addEventListener('pagehide',()=>{if(sess)solFlush()});
 const solUpd=s=>{sols=sols.map(x=>x.id===s.id?s:x);solModal();const t=$('#soltbl');if(t)t.innerHTML=solTbl()};
 const rd64=f=>new Promise(r=>{const o=new FileReader();o.onload=()=>r(o.result);o.readAsDataURL(f)});
 async function shrink(f){if(String(f.type).indexOf('image/')!==0)return{b:(await rd64(f)).split(',')[1],m:f.type||'application/pdf',n:f.name};
@@ -4401,9 +4401,11 @@ const CONT = (() => {
   }
   async function load() {
     cargando = true; paint();
+    try { if (typeof solFlush === 'function') { solFlush(); await bkQ; } } catch (e) {}
     try { D = await api('apiContratos', sess.token, sess.r === 'G' ? '' : banco, mes); banco = D.banco } catch (e) { D = null; toast(e.message) }
     cargando = false; paint();
   }
+  try { window.GWM_AVISO && GWM_AVISO.on(p => { if (p && p.t === 'sol' && box && document.body.contains(box) && !cargando) load(); }); } catch (e) {}
   function mount(el) {
     box = el; if (!mes) mes = hoyM(); editM = false;
     if (!el.dataset.ct) {
