@@ -51,8 +51,10 @@
     const { data } = await db.auth.getSession();
     if (!data.session || data.session.user.id !== u) throw new Error('Tu sesión venció. Inicia sesión nuevamente (se entró con otro usuario en este navegador).');
   }
-  window.GWM_SALIR = async function () {
+  /* bloquear=true (tiene Face ID): solo se cierra la pantalla; la sesión queda guardada en este teléfono para volver a entrar con Face ID. */
+  window.GWM_SALIR = async function (bloquear) {
     const u = sessionStorage.getItem('gwm_uid'); sessionStorage.removeItem('gwm_uid');
+    if (bloquear) return;
     try { const { data } = await db.auth.getSession(); if (data.session && (!u || data.session.user.id === u)) await db.auth.signOut({ scope: 'local' }); } catch (e) {}
   };
 
