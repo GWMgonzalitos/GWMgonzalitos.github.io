@@ -43,6 +43,13 @@
   };
 
   const correo = u => String(u || '').trim().toLowerCase().replace(/\s+/g, '') + DOMINIO;
+  /* Morning Start: primero la cuenta nueva (usuario@morningstart.mx); si no, la de GWM de siempre. */
+  const correos = u => { const x = String(u || '').trim().toLowerCase().replace(/\s+/g, ''); return [x + '@morningstart.mx', x + DOMINIO]; };
+  async function entrarCon(cli, usuario, pass) {
+    let last = null;
+    for (const em of correos(usuario)) { const { error } = await cli.auth.signInWithPassword({ email: em, password: String(pass || '') }); if (!error) return null; last = error; if (/rate|too many/i.test(error.message)) break; }
+    return last;
+  }
   const err = m => new Error(String(m || 'Error').replace(/^.*?ERROR:\s*/, ''));
 
   /* Una sola sesión por navegador: si en otra pestaña se entró con otro usuario, esta pestaña ya no es válida. */
@@ -73,7 +80,7 @@
   }
   async function entrarTemp(usuario, pass) {
     const c = cliTemp();
-    const { error } = await c.auth.signInWithPassword({ email: correo(usuario), password: String(pass || '') });
+    const error = await entrarCon(c, usuario, pass);
     if (error) throw new Error(/rate|too many/i.test(error.message) ? 'Demasiados intentos. Espera 10 minutos.' : 'Usuario o contraseña incorrectos.');
     return c;
   }
@@ -233,7 +240,7 @@
   const API = {
     /* ---------- sesión ---------- */
     async apiLogin(usuario, pass) {
-      const { error } = await db.auth.signInWithPassword({ email: correo(usuario), password: String(pass || '') });
+      const error = await entrarCon(db, usuario, pass);
       if (error) throw new Error(/rate|too many/i.test(error.message) ? 'Demasiados intentos. Espera 10 minutos.' : 'Usuario o contraseña incorrectos.');
       try { const { data } = await db.auth.getSession(); sessionStorage.setItem('gwm_uid', data.session.user.id); } catch (e) {}
       try { return await rpc('api_login'); }

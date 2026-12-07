@@ -1228,7 +1228,7 @@ body.vdk .wrap{overflow-x:clip}
 <div class="wrap"><div id="app"><p style="color:#94a3b8;padding:16px">Cargando…</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=20261201d"></script>
-<script src="api.js?v=20261205c"></script>
+<script src="api.js?v=20261207a"></script>
 <script src="ine-editor.js"></script>
 <script>
 
@@ -1602,6 +1602,8 @@ var FID=(()=>{
     localStorage.setItem(K,JSON.stringify({id:b64(c.rawId),u:u,uid:uid}));toast('Listo. La próxima vez entra con Face ID.')}
    catch(x){if(!/NotAllowed|abort/i.test(x&&x.name||''))toast('No se pudo activar Face ID.')}},900)}
  return {btn,entrar,ofrecer,mio:()=>{const f=get();return !!(f&&f.uid&&f.uid===GWM_NOTIF.uid())},quitar:()=>{try{localStorage.removeItem(K)}catch(e){}}}})();
+/* ---------- Morning Start: si ya entraste en morningstart.mx, la agencia abre directo sin volver a pedir contraseña ---------- */
+(async function msAuto(n){if(sess||!/\/gwm\//.test(location.pathname))return;try{if(localStorage.getItem('gwm_fid'))return;const out=await api('apiReentrar');if(out&&!sess)entro(out)}catch(e){window.__msErr=String(e&&e.message||e);if(n<5)setTimeout(()=>msAuto(n+1),400)}})(0);
 /* ---------- Asistencia con la cámara, dentro de la app ---------- */
 var QRS=(()=>{
  let st=null,raf=0,det=null,cv=null,vivo=false;
